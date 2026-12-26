@@ -7,6 +7,7 @@ import {
   Advanced,
   AdvancedSeed,
   GameThemeProvider,
+  ManagedTeamSelect,
   Steps,
   WizardActions,
   WizardPage,
@@ -189,4 +190,33 @@ describe("Advanced seed settings", () => {
     await userEvent.click(screen.getByText("More options"));
     expect(screen.getByLabelText("Extra option")).not.toBeVisible();
   });
+});
+
+it("requires a real team or an explicit spectator choice and keeps the selected ID under host control", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  const props = {
+    options: [
+      { value: "watch", label: "Just watch" },
+      { value: "club-12", label: "Harbor" },
+    ],
+    value: "",
+    onChange,
+    hint: "Choose who to manage.",
+    required: true,
+  };
+  const { rerender } = mount(<ManagedTeamSelect {...props} />);
+  const select = screen.getByRole("combobox", { name: "Managed team" });
+  expect(select).toHaveAccessibleDescription("Choose who to manage.");
+  expect(select).toBeInvalid();
+  expect(screen.getByRole("option", { name: "Choose a team or just watch" })).toBeDisabled();
+  await user.selectOptions(select, "club-12");
+  expect(onChange).toHaveBeenLastCalledWith("club-12");
+  rerender(<ManagedTeamSelect {...props} value="club-12" />);
+  expect(select).toBeValid();
+  await user.selectOptions(select, "watch");
+  expect(onChange).toHaveBeenLastCalledWith("watch");
+  rerender(<ManagedTeamSelect {...props} value="watch" disabled />);
+  expect(select).toBeDisabled();
+  expect(select).toHaveDisplayValue("Just watch");
 });

@@ -268,3 +268,62 @@ export function AdvancedSeed({
     </Advanced>
   );
 }
+
+export type ManagedTeamSelectProps = {
+  options: readonly { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  testId?: string;
+  label?: string;
+  placeholder?: string;
+  hint?: ReactNode;
+  required?: boolean;
+};
+
+/** The host supplies the available teams and any watch-only option. Empty means undecided. */
+export function ManagedTeamSelect({
+  options,
+  value,
+  onChange,
+  disabled,
+  testId,
+  label = "Managed team",
+  placeholder = "Choose a team or just watch",
+  hint,
+  required,
+}: ManagedTeamSelectProps) {
+  const id = useId();
+  const hintId = id + "-hint";
+  return (
+    <div>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <SeedInput
+        as="select"
+        id={id}
+        data-testid={testId}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        disabled={disabled}
+        required={required}
+        aria-describedby={hint ? hintId : undefined}
+        style={{
+          boxSizing: "border-box",
+          width: "100%",
+          minHeight: 44,
+          fontSize: "max(16px, 1rem)",
+        }}
+      >
+        <option disabled value="">
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </SeedInput>
+      {hint && <FieldHint id={hintId}>{hint}</FieldHint>}
+    </div>
+  );
+}

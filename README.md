@@ -5,7 +5,7 @@ A workspace for BlipIt libraries, including a dependency-free ES module for Guml
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.4.0/gumlark-blipit-core-0.4.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.5.0/gumlark-blipit-core-0.5.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
@@ -48,8 +48,16 @@ Each [release](https://github.com/gumlark/blipit-core/releases) contains four pu
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
-Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the root and both workspaces after building by running `npm pack --workspaces`. Attach all four files to the same tag.
+Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the four public workspaces after building by running `npm pack --workspaces`. Attach all four files to the same tag.
 
 CI also installs each tarball in a temporary project and runs Chromium UI tests. For the same checks locally, run `npm run test:install`, `npx playwright install chromium` and `npm run test:browser` after `npm run check`. The private workspace root is never packaged.
 
 See [workflow and review guidance](docs/ci.md) for reusable CI.
+
+## Decisions
+
+- [Game UI, theming and sport differences](docs/shared-ui.md)
+- [Proposed collections and scoring contracts](docs/domain-and-storage.md)
+- [Public npm rollout and rollback](docs/npm.md)
+
+Changes to main go through pull requests. Resolve review conversations and run the required GitHub Actions test / quality check against the current base before squash or rebase merge. The check covers lint, formatting, types, unit tests, package installation, browser interaction and accessibility.

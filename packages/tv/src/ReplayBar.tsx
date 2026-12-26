@@ -18,6 +18,7 @@ const RATES = [
 
 export function ReplayBar({
   replay,
+  rates = RATES,
   slots: {
     Bar = "div",
     Badge = "span",
@@ -27,6 +28,7 @@ export function ReplayBar({
   } = {},
 }: {
   replay: ReplayControls;
+  rates?: readonly { value: number; label: string }[];
   slots?: {
     Bar?: Slot<"div">;
     Badge?: Slot<"span">;
@@ -62,7 +64,7 @@ export function ReplayBar({
         }
         aria-label="Replay speed"
       >
-        {RATES.map(({ value, label }) => (
+        {rates.map(({ value, label }) => (
           <option key={value} value={value}>
             {label}
           </option>

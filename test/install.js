@@ -38,6 +38,7 @@ try {
     "--ignore-scripts",
     ...packages.map((p) => "./" + p.filename),
     "react@19",
+    "styled-components@6.3.11",
     "eslint@10",
     "typescript@5.9",
   );
@@ -48,12 +49,14 @@ try {
       "-e",
       `
  import {sports} from "@gumlark/blipit-core/progress";
+ import {AppHeader,StudioFooter,ScheduleDays,GameThemeProvider} from "@gumlark/blipit-components/game";
+ import {createBigChew} from "@gumlark/blipit-components/intro";
  import {Brand} from "@gumlark/blipit-components/react";
  import {TransportBar} from "@gumlark/blipit-tv";
  import eslint from "@gumlark/blipit-config/eslint";
  import style from "@gumlark/blipit-config/prettier";
  import {accessSync} from "node:fs";
- if(!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
+ if(!createBigChew||!StudioFooter||!GameThemeProvider||!ScheduleDays||!AppHeader||!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
  for(const path of ["components/theme.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
  `,
     ],

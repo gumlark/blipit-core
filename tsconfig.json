@@ -1,5 +1,8 @@
 {
   "extends": "@gumlark/blipit-config/browser.json",
-  "compilerOptions": { "skipLibCheck": false },
+  "compilerOptions": {
+    "skipLibCheck": false,
+    "types": ["react", "react-dom"]
+  },
   "include": ["packages/core/index.d.ts", "packages/components/*.d.ts", "test/types.ts"]
 }

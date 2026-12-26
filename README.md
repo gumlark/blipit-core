@@ -1,5 +1,7 @@
 # BlipIt Core
 
+[Browse the Storybook style guide](https://gumlark.github.io/blipit-core/) for interactive components, code examples, themes, package setup and accessibility checks. Run `npm run storybook` for local development or `npm run build-storybook` followed by `npm run test:guide` with Chromium for the static version. See [contributing stories](docs/storybook.md).
+
 A workspace for BlipIt libraries, including a dependency-free ES module for Gumlark games and the sport selector. Contributions are welcome. Use Node 24 and run `npm ci --ignore-scripts` followed by `npm run check` from a clean checkout.
 
 Install from the public release without a GitHub login or registry token.

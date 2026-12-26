@@ -1,0 +1,97 @@
+/* global document, requestAnimationFrame */
+import { preview } from "vite";
+import { chromium } from "playwright";
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+const require = createRequire(import.meta.url);
+const hosted = process.env.GUIDE_URL;
+const server = hosted
+  ? null
+  : await preview({
+      configFile: false,
+      base: "/blipit-core/",
+      preview: { host: "127.0.0.1", port: 5186, strictPort: true },
+      build: { outDir: "storybook-static" },
+    });
+const base = hosted || server.resolvedUrls.local[0];
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+try {
+  const page = await browser.newPage({
+    hasTouch: true,
+    reducedMotion: "reduce",
+    viewport: { width: 390, height: 844 },
+  });
+  page.setDefaultTimeout(7000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message.slice(0, 145)));
+  const res = await page.request.get(base + "index.json");
+  assert.ok(res.ok());
+  const entries = Object.values((await res.json()).entries);
+  const stories = entries.filter((entry) => entry.type === "story");
+  assert.ok(stories.length >= 20);
+  await page.goto(base + "?path=/story/start-here--guide");
+  await page
+    .frameLocator("#storybook-preview-iframe")
+    .getByRole("heading", { name: "Build a BlipIt game" })
+    .waitFor({ timeout: 20000 });
+  const results = [];
+  for (const { id } of stories) {
+    await page.goto(base + "iframe.html?id=" + id + "&viewMode=story");
+    const root = page.locator("[data-example]").first();
+    await root.waitFor();
+    await page.waitForLoadState("networkidle");
+    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    for (const width of [320, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
+      const { overflow, issues } = await page.evaluate(async () => {
+        const scan = () => globalThis.axe.run(document.querySelector(".guide"));
+        let report;
+        for (let attempt = 0; attempt < 10; attempt++) {
+          try {
+            report = await scan();
+            break;
+          } catch (e) {
+            if (!String(e).includes("Axe is already running") || attempt === 9) throw e;
+            await new Promise((r) => globalThis.setTimeout(r, 150));
+          }
+        }
+        return {
+          overflow: document.documentElement.scrollWidth > globalThis.innerWidth,
+          issues: report.violations.map((v) => [v.id, v.nodes.map((n) => n.target).slice(0, 3)]),
+        };
+      });
+      if (overflow || issues.length) {
+        console.log(id, width, overflow, JSON.stringify(issues));
+        results.push(id);
+      }
+    }
+    if (id === "core-progress--backup") {
+      await page.getByText("Verify sample").tap();
+      await page.getByText(/Harbor.*Day 3/).waitFor();
+    }
+    if (id === "game-shell--dialogs") {
+      await page.getByText("Open settings").press("Enter");
+      await page.getByRole("dialog").waitFor();
+      await page.keyboard.press("Escape");
+      await page.getByText("Settings closed").waitFor();
+    }
+    if (id === "leagues-season--wizard") {
+      await page.getByRole("button", { name: "Next", exact: true }).tap();
+      await page.getByText(/3 \/ 4/).waitFor();
+    }
+    if (id === "tv-broadcast--transport") {
+      await page.getByRole("button", { name: "Pause" }).tap();
+      await page.getByText(/Paused ·/).waitFor();
+    }
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(results, []);
+  console.log(stories.length, "stories passed on mobile and desktop with axe, keyboard and touch");
+} finally {
+  await browser.close();
+  await server?.close();
+}

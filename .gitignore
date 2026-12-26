@@ -4,3 +4,5 @@ coverage/
 .env*
 dist/
 *.tsbuildinfo
+
+storybook-static/

@@ -1,0 +1,209 @@
+.guide,
+.guide * {
+  box-sizing: border-box;
+}
+body.sb-show-main {
+  margin: 0;
+  background: #061917;
+}
+.guide {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #fcebc8;
+  background: #061917;
+  padding: clamp(14px, 3vw, 42px);
+  min-width: 0;
+  accent-color: #f6a62a;
+}
+.guide button,
+.guide input,
+.guide select {
+  font: inherit;
+}
+.guide :focus-visible {
+  outline: 3px solid #ffcb66;
+  outline-offset: 3px;
+}
+.guide main {
+  max-width: 1120px;
+  margin: auto;
+  min-width: 0;
+}
+.guide .eyebrow {
+  color: #ffcb66;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 750;
+}
+.guide h1 {
+  font: 750 clamp(26px, 4vw, 44px)/1.14 system-ui;
+  margin: 12px 0;
+}
+.guide h2 {
+  font: 700 21px/1.2 system-ui;
+}
+.guide p {
+  max-width: 68ch;
+  margin: 10px 0 18px;
+}
+.guide .sample {
+  margin: 24px 0;
+  min-width: 0;
+}
+.guide .note {
+  display: block;
+  margin-top: 20px;
+  background: #10312b;
+  color: #d8f3eb;
+  padding: 16px 20px;
+  border-left: 3px solid #79d5bd;
+}
+.guide .snippet {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.65 ui-monospace,
+    monospace;
+  color: #b8ebdc;
+  background: #03120f;
+  padding: 16px 20px;
+  border: 1px solid #31524e;
+  border-radius: 10px;
+}
+.guide .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 12px;
+}
+.guide .tile {
+  border: 1px solid #31524e;
+  border-radius: 12px;
+  padding: 18px;
+  background: #0b2623;
+  overflow-wrap: anywhere;
+}
+.guide .tile strong,
+.guide .tile span {
+  display: block;
+}
+.guide .tile span {
+  color: #bdd6d0;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.guide a.tile,
+.guide .links a {
+  color: #ffcb66;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.guide .links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.guide .tile:hover {
+  border-color: #85a49b;
+}
+.guide .brand {
+  max-width: min(68%, 270px);
+  display: block;
+  margin-bottom: 26px;
+}
+.guide .swatch {
+  display: block;
+  height: 56px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  border: 1px solid #68857a;
+}
+.guide .row-demo {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.guide .action {
+  min-height: 44px;
+  font-weight: 700;
+  background: #ffcb66;
+  color: #041311;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.guide .outcome {
+  display: block;
+  color: #b8ebdc;
+  min-height: 28px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.guide .blipit-tv {
+  position: relative;
+  min-height: 170px;
+}
+.guide .blipit-tv .blipit-panel {
+  position: relative;
+  inset: auto;
+  max-height: none;
+  width: auto;
+}
+.guide .tv-demo {
+  background: #041311;
+  border: 1px solid #31524e;
+  padding: 14px;
+  border-radius: 12px;
+}
+.guide .symbols {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+.guide .symbols > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 94px;
+  background: #102b27;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.guide .catalog {
+  min-height: 90vh;
+  background: radial-gradient(ellipse at right top, #194939, transparent 58%);
+  padding: clamp(4px, 2vw, 24px);
+  border-radius: 18px;
+}
+.guide .catalog .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 138px;
+}
+.guide .catalog .tile strong {
+  font-size: 20px;
+}
+.guide .catalog .tile small {
+  color: #ffcb66;
+}
+.guide .frame {
+  margin-inline: calc(-1 * clamp(14px, 3vw, 42px));
+}
+.guide [data-testid="player-card"] {
+  max-width: 640px;
+}
+.guide .palette {
+  max-width: 320px;
+  width: 100%;
+}

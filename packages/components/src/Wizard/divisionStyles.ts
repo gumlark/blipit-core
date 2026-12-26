@@ -40,7 +40,7 @@ export const DrawHeader = styled.div`
     padding-inline: ${({ theme }) => theme.spacing.md};
   }
   ${mq.mobile} {
-    padding-block: ${({ theme }) => theme.spacing.s6};
+    padding-block: ${({ theme }) => theme.spacing.xs};
   }
 `;
 
@@ -50,7 +50,7 @@ export const LeagueGrid = styled.div`
   gap: ${({ theme }) => theme.spacing.lg};
   ${mq.mobile} {
     grid-template-columns: minmax(0, 1fr);
-    gap: ${({ theme }) => theme.spacing.sm};
+    gap: ${({ theme }) => theme.spacing.s6};
   }
 `;
 
@@ -61,7 +61,7 @@ export const LeagueBlock = styled.div`
   min-width: 0;
 
   ${mq.mobile} {
-    gap: ${({ theme }) => theme.spacing.xs};
+    gap: ${({ theme }) => theme.spacing.xxs};
   }
 
   /* Going back with the keyboard must not end behind the line that stays in view. */
@@ -98,6 +98,9 @@ export const DivisionBlock = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.xs};
+  ${mq.mobile} {
+    gap: ${({ theme }) => theme.spacing.xxs};
+  }
 `;
 
 export const SwapTeamButton = styled.button`

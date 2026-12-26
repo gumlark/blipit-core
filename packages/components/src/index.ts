@@ -47,6 +47,7 @@ export {
 
 export * from "./Wizard/Divisions.js";
 export * from "./Wizard/Steps.js";
+export * from "./Wizard/Page.js";
 
 export * from "./Volume/index.js";
 
@@ -77,3 +78,5 @@ export * from "./LookControls/index.js";
 
 export * from "./HelpReader/index.js";
 export * from "./BackupPanel/index.js";
+export * from "./Tabs/index.js";
+export * from "./TeamEditor/controls.js";

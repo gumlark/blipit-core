@@ -101,7 +101,7 @@ export function TransportBar<P extends string, C extends string>({
         type="button"
         onClick={onSkip ?? undefined}
         disabled={!onSkip}
-        aria-label={pregame ? "Skip the introductions" : "Skip to the end of this play"}
+        aria-label={pregame ? "Skip intro and start play" : "Skip to the end of this play"}
         title={pregame ? "Skip intro" : "Skip play"}
       >
         <Icon name="skip" />

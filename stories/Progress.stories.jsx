@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { sports, encodeBackup, decodeBackup } from "@gumlark/blipit-core/progress";
+import { sports } from "@gumlark/blipit-core/progress";
+import { encodeFile, decodeFile } from "@gumlark/blipit-saves";
 import { Example } from "./Example";
 export default { title: "Core/Progress" };
 export const Backup = {
@@ -10,8 +11,9 @@ export const Backup = {
     async function check() {
       try {
         const data = { team: "Harbor", day: 3 };
-        const file = await encodeBackup(game, data);
-        const result = await decodeBackup(file, game);
+        const stamp = { game, kind: "progress", schemaVersion: 1 };
+        const file = await encodeFile({ ...stamp, data });
+        const result = await decodeFile(file, stamp);
         set(
           game +
             " · " +
@@ -19,7 +21,7 @@ export const Backup = {
             " · Day " +
             result.data.day +
             " · " +
-            file.length +
+            file.byteLength +
             " bytes",
         );
       } catch (error) {
@@ -28,18 +30,16 @@ export const Backup = {
     }
     return (
       <Example
-        from="core/progress"
+        from="saves"
         name="Backup"
-        title="Progress round trip"
+        title="Verify a .blipit backup"
         description="Choose a game ID in Controls. Verify a sample team in memory. The example never opens a live game database."
         code={
-          'import { encodeBackup, decodeBackup } from "@gumlark/blipit-core/progress";\nconst file = await encodeBackup("' +
+          'import { encodeFile, decodeFile } from "@gumlark/blipit-saves";\nconst stamp = { game: "' +
           game +
-          '", { team: "Harbor", day: 3 });\nconst { data } = await decodeBackup(file, "' +
-          game +
-          '");\n// Validate the decoded fields against the game schema before use.'
+          '", kind: "progress", schemaVersion: 1 } as const;\nconst file = await encodeFile({ ...stamp, data: { team: "Harbor", day: 3 } });\nconst { data } = await decodeFile(file, stamp);'
         }
-        note="This example covers the original v1 interchange format. Validate the payload, preview the changes and preserve the original data. A checksum detects damage and cannot establish who sent a file."
+        note="Check the game, scope and schema. Validate the decoded fields, preview changes and preserve the original progress. The checksum detects damage. It cannot establish who sent a file."
       >
         <button className="action" onClick={check}>
           Verify sample

@@ -1,12 +1,12 @@
 /** The public directory contains no user or installation identifiers. */
-export const sports = Object.freeze([
-  Object.freeze({
+export const sports = /* @__PURE__ */ Object.freeze([
+  /* @__PURE__ */ Object.freeze({
     id: "legends",
     sport: "Baseball",
     name: "Baseball Legends",
     url: "https://legends.blipit.net",
   }),
-  Object.freeze({
+  /* @__PURE__ */ Object.freeze({
     id: "dynasty",
     sport: "Hockey",
     name: "Hockey Dynasty",
@@ -45,7 +45,7 @@ export function matchesTransfer(event, peer, expectedOrigin, type) {
 }
 
 export const maxBackupBytes = 128 * 1024 * 1024;
-const encoder = new TextEncoder();
+const encoder = /* @__PURE__ */ new TextEncoder();
 const badFormat = () => new Error("This is not a supported BlipIt backup.");
 function checkedBytes(value) {
   if (typeof value !== "string") throw badFormat();

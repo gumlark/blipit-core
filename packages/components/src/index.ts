@@ -73,3 +73,7 @@ export * from "./Credits/index.js";
 export { PageContainer, PageHeader, BackBtn } from "./PageLayout/styles.js";
 
 export * as DivisionStyles from "./Wizard/divisionStyles.js";
+export * from "./LookControls/index.js";
+
+export * from "./HelpReader/index.js";
+export * from "./BackupPanel/index.js";

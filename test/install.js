@@ -1,5 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { verifyBundles } from "./bundles.js";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  readFileSync,
+  mkdirSync,
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+  realpathSync,
+} from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
@@ -27,6 +37,7 @@ try {
     "@gumlark/blipit-components",
     "@gumlark/blipit-config",
     "@gumlark/blipit-core",
+    "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
   ]);
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
@@ -48,6 +59,10 @@ try {
       "--input-type=module",
       "-e",
       `
+ import {encodeFile,decodeFile} from "@gumlark/blipit-saves";
+ const expected={game:"legends",kind:"progress",schemaVersion:1};
+ const input=await encodeFile({...expected,data:{value:3}});
+ if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
  import {sports} from "@gumlark/blipit-core/progress";
  import {AppHeader,StudioFooter,ScheduleDays,GameThemeProvider} from "@gumlark/blipit-components/game";
  import {createBigChew} from "@gumlark/blipit-components/intro";
@@ -57,12 +72,26 @@ try {
  import style from "@gumlark/blipit-config/prettier";
  import {accessSync} from "node:fs";
  if(!createBigChew||!StudioFooter||!GameThemeProvider||!ScheduleDays||!AppHeader||!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
- for(const path of ["components/theme.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
+ for(const path of ["components/theme.css","components/help.css","components/backup.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
  `,
     ],
     { cwd, stdio: "inherit" },
   );
-  console.log("Installed all four tarballs in an empty project");
+  await verifyBundles(cwd);
+  const dest = process.env.BLIPIT_ARTIFACT_DIR;
+  if (dest) {
+    mkdirSync(dest);
+    const sums = packages
+      .map((p) => p.filename)
+      .sort()
+      .map((file) => {
+        const archive = join(cwd, file);
+        copyFileSync(archive, join(dest, file));
+        return createHash("sha256").update(readFileSync(archive)).digest("hex") + "  " + file;
+      });
+    writeFileSync(join(dest, "SHA256SUMS"), sums.join("\n") + "\n");
+  }
+  console.log("Installed all five tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

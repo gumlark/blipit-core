@@ -31,6 +31,7 @@ body.sb-show-main {
   min-width: 0;
 }
 .guide .eyebrow {
+  overflow-wrap: anywhere;
   color: #ffcb66;
   letter-spacing: 0.11em;
   text-transform: uppercase;

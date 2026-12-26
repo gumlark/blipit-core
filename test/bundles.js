@@ -27,6 +27,7 @@ export async function verifyBundles(cwd) {
     return { code: output.text, paths };
   };
   const cases = [
+    ["components/boards", "SPONSORS", /boards\/sponsors/, /house\.js|react|three/],
     [
       "components/game",
       "StatusPill",

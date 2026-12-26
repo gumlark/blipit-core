@@ -94,6 +94,13 @@ try {
       assert.equal(await surface.getAttribute("data-zoom"), "1");
     }
     if (id === "game-backup--backup-panel") {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.addStyleTag({
+        content: ".guide .eyebrow { font-family: monospace; font-size: 18px; }",
+      });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= globalThis.innerWidth),
+      );
       await page.getByRole("button", { name: "Prepare backup" }).press("Enter");
       const ready = page.waitForEvent("download");
       await page.getByRole("link", { name: "Download backup" }).tap();

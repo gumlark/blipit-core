@@ -1,4 +1,4 @@
-import { sports, renderSportCard, type BrandedSport, transferMessage } from "../index.js";
+import { sports, renderSportCard, type BrandedSport, transferMessage } from "@gumlark/blipit-core";
 const game: BrandedSport = {
   ...sports[0],
   tagline: "Play",

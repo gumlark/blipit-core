@@ -1,0 +1,65 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import assert from "node:assert/strict";
+const base = realpathSync(tmpdir());
+const cwd = mkdtempSync(join(base, "blipit-consumer-"));
+const npm = (dir, ...args) =>
+  execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+    cwd: dir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+try {
+  const packages = JSON.parse(
+    npm(
+      process.cwd(),
+      "pack",
+      "--workspaces",
+      "--pack-destination",
+      cwd,
+      "--json",
+      "--ignore-scripts",
+    ),
+  );
+  assert.deepEqual(packages.map((p) => p.name).sort(), [
+    "@gumlark/blipit-config",
+    "@gumlark/blipit-core",
+    "@gumlark/blipit-tv",
+  ]);
+  writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
+  npm(
+    cwd,
+    "install",
+    "--no-audit",
+    "--no-fund",
+    "--ignore-scripts",
+    ...packages.map((p) => "./" + p.filename),
+    "react@19",
+    "eslint@10",
+    "typescript@5.9",
+  );
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+ import {sports} from "@gumlark/blipit-core";
+ import {TransportBar} from "@gumlark/blipit-tv";
+ import eslint from "@gumlark/blipit-config/eslint";
+ import style from "@gumlark/blipit-config/prettier";
+ import {accessSync} from "node:fs";
+ if(!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
+ for(const path of ["core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
+ `,
+    ],
+    { cwd, stdio: "inherit" },
+  );
+  console.log("Installed all three tarballs in an empty project");
+} finally {
+  assert.equal(dirname(realpathSync(cwd)), base);
+  assert.equal(realpathSync(cwd), cwd);
+  rmSync(cwd, { recursive: true, force: true });
+}

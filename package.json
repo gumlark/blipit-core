@@ -1,29 +1,10 @@
 {
-  "name": "@gumlark/blipit-core",
-  "version": "0.3.0",
-  "description": "BlipIt sport directory, portable backup envelopes and browser handoff",
+  "name": "blipit-workspace",
+  "private": true,
   "type": "module",
-  "author": "Gumlark <hello@gumlark.com>",
   "license": "GPL-3.0-only",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/gumlark/blipit-core.git"
-  },
-  "exports": {
-    ".": {
-      "types": "./index.d.ts",
-      "default": "./index.js"
-    },
-    "./theme.css": "./theme.css",
-    "./brand/*": "./brand/*"
-  },
-  "files": [
-    "index.js",
-    "index.d.ts",
-    "theme.css",
-    "LICENSE",
-    "README.md",
-    "brand"
+  "workspaces": [
+    "packages/*"
   ],
   "scripts": {
     "build": "tsc -p packages/tv",
@@ -31,14 +12,10 @@
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --include-workspace-root --dry-run"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
+    "test:browser": "node test/browser.js",
+    "test:install": "node test/install.js"
   },
-  "engines": {
-    "node": ">=22"
-  },
-  "workspaces": [
-    "packages/*"
-  ],
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -49,6 +26,9 @@
     "typescript": "~5.9.3",
     "jsdom": "^27.4.0",
     "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1"
+    "@testing-library/user-event": "^14.6.1",
+    "playwright": "1.61.1",
+    "axe-core": "^4.11.0",
+    "esbuild": "^0.27.0"
   }
 }

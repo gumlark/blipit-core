@@ -1,6 +1,6 @@
 # BlipIt Core
 
-A dependency-free ES module for Gumlark games and the sport selector. Contributions are welcome. Use Node 24 and run `npm ci --ignore-scripts` followed by `npm run check` from a clean checkout.
+A workspace for BlipIt libraries, including a dependency-free ES module for Gumlark games and the sport selector. Contributions are welcome. Use Node 24 and run `npm ci --ignore-scripts` followed by `npm run check` from a clean checkout.
 
 Install from the public release without a GitHub login or registry token.
 
@@ -41,10 +41,12 @@ Include the exported theme.css once. Use renderBrand for the same crest and name
 
 ## Packages
 
-Each [release](https://github.com/gumlark/blipit-core/releases) contains three public tarballs. Install only the packages needed in a given project. The root package stays free of React and development tools.
+Each [release](https://github.com/gumlark/blipit-core/releases) contains three public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
 
-- @gumlark/blipit-core includes the [BlipIt mustache](brand/mustache.svg), [wordmark](brand/wordmark.svg) and [favicon](brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
+- @gumlark/blipit-core includes the [BlipIt mustache](packages/core/brand/mustache.svg), [wordmark](packages/core/brand/wordmark.svg) and [favicon](packages/core/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
-Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the root and both workspaces after building by running `npm pack --workspaces --include-workspace-root`. Attach all three files to the same tag.
+Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the root and both workspaces after building by running `npm pack --workspaces`. Attach all three files to the same tag.
+
+CI also installs each tarball in a temporary project and runs Chromium UI tests. For the same checks locally, run `npm run test:install`, `npx playwright install chromium` and `npm run test:browser` after `npm run check`. The private workspace root is never packaged.

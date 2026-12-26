@@ -8,7 +8,7 @@ import {
   transferPair,
   transferMessage,
   matchesTransfer,
-} from "../index.js";
+} from "@gumlark/blipit-core";
 
 test("backups round trip and reject damaged, unknown and wrong-game data", async () => {
   const data = { saves: [{ team: "Montréal", position: 0 }] };
@@ -43,7 +43,7 @@ test("only the requested host, tab and protocol can deliver progress", () => {
   for (const url of ["http://blipit.net", portal + ".example", sports[1].url, "null"])
     assert.equal(transferPair(url), null);
 });
-import { themeTokens, renderSportCard } from "../index.js";
+import { themeTokens, renderSportCard } from "@gumlark/blipit-core";
 test("a third sport changes its entire brand without changing the component", () => {
   const sport = {
     id: "rally",

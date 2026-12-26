@@ -13,11 +13,17 @@
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js && npm run test:units",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
-    "test:browser": "node test/browser.js",
+    "test:browser": "node test/browser.js && npm run build-storybook && npm run test:guide",
     "test:install": "node test/install.js",
-    "test:units": "vitest run test/units --environment jsdom --maxWorkers=2"
+    "test:units": "vitest run test/units --environment jsdom --maxWorkers=2",
+    "storybook": "npm run build && storybook dev -p 6006 --no-open",
+    "build-storybook": "npm run build && storybook build --disable-telemetry",
+    "test:guide": "node test/storybook.js"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/addon-docs": "11.1.0",
+    "@storybook/react-vite": "11.1.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -31,8 +37,10 @@
     "prettier": "^3.8.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "storybook": "11.1.0",
     "styled-components": "6.3.11",
     "typescript": "~5.9.3",
+    "vite": "8.4.6",
     "vitest": "^4.1.12"
   }
 }

@@ -28,7 +28,7 @@ try {
   assert.ok(res.ok());
   const entries = Object.values((await res.json()).entries);
   const stories = entries.filter((entry) => entry.type === "story");
-  assert.ok(stories.length >= 25);
+  assert.ok(stories.length >= 27);
   await page.goto(base + "?path=/story/start-here--guide");
   await page
     .frameLocator("#storybook-preview-iframe")
@@ -139,6 +139,40 @@ try {
       await page.getByRole("dialog").waitFor();
       await page.keyboard.press("Escape");
       await page.getByText("Settings closed").waitFor();
+    }
+    if (id === "game-editor--player") {
+      const info = page.getByRole("tab", { name: "Info" });
+      const gear = page.getByRole("tab", { name: "Gear" });
+      await info.press("End");
+      assert.equal(await gear.evaluate((el) => el === document.activeElement), true);
+      await page.getByRole("radio", { name: "Long" }).check();
+      await page.getByRole("radio", { name: "Gold" }).check();
+      await gear.press("Home");
+      await page.getByRole("slider").press("ArrowRight");
+      await gear.tap();
+      assert.equal(await page.getByRole("radio", { name: "Long" }).isChecked(), true);
+      assert.equal(await page.getByRole("radio", { name: "Gold" }).isChecked(), true);
+      await page.getByRole("button", { name: /Next player/ }).tap();
+      await page.getByText("Avery").waitFor();
+    }
+    if (id === "leagues-setup--routed-wizard") {
+      await page.setViewportSize({ width: 320, height: 680 });
+      await page.addStyleTag({ content: "html { font-size: 200%; }" });
+      await page.locator("summary").press("Enter");
+      await page.getByRole("button", { name: "Re-roll master seed" }).tap();
+      assert.equal(await page.getByRole("textbox").inputValue(), "Summit");
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= globalThis.innerWidth),
+      );
+      await page.getByRole("button", { name: /Next/ }).press("Enter");
+      assert.equal(await page.locator(":focus").evaluate((el) => el.tagName), "H1");
+      await page.getByText(/Eight generated clubs/).waitFor();
+      await page.getByRole("button", { name: /Back/ }).tap();
+      await page.locator("summary").press("Space");
+      assert.equal(await page.getByRole("textbox").inputValue(), "Summit");
+      await page.getByRole("button", { name: /Next/ }).tap();
+      await page.getByRole("button", { name: "Create League" }).tap();
+      await page.getByText(/Sample league created with seed Summit/).waitFor();
     }
     if (id === "leagues-season--wizard") {
       await page.getByRole("button", { name: "Next", exact: true }).tap();

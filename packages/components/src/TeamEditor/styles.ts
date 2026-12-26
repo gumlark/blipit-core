@@ -496,6 +496,7 @@ export const NextBtn = styled(SaveBtn)`
   line-height: 1.1;
 
   > small {
+    color: inherit;
     display: block;
     overflow: hidden;
     font-size: ${({ theme }) => theme.fontSizes.sm};

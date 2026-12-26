@@ -40,6 +40,18 @@ export async function verifyBundles(cwd) {
       /BackupPanel\//,
       /StudioIntro|CareerCard|LookControls|HelpReader|styled-components/,
     ],
+    [
+      "components/game",
+      "useTabs",
+      /Tabs\/index/,
+      /Wizard|TeamEditor|StudioIntro|styled-components/,
+    ],
+    [
+      "components/game",
+      "WizardPage",
+      /Wizard\/Page/,
+      /TeamEditor|BackupPanel|HelpReader|StudioIntro/,
+    ],
     ["tv", "useFullscreen", /useFullscreen/, /TransportBar|ReplayBar|Viewing/],
     ["core", "sports", /progress\.js/, /dist\/index/],
     ["config/prettier", "default", /prettier\.js/, /eslint|typescript/],

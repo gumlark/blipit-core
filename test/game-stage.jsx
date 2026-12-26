@@ -55,7 +55,7 @@ function Game() {
         />
         <Steps
           label="League"
-          steps={["Teams", "Rules", "Play"]}
+          steps={["Format", "Clubs", "Divisions", "Review"]}
           position={step}
           onSelect={select}
         />

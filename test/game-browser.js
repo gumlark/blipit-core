@@ -39,6 +39,30 @@ export async function checkGame(chrome) {
         assert.deepEqual(errors, []);
         if (touch) {
           await scan(width, "game");
+          if (width === 320) {
+            await page.setViewportSize({ width, height: 680 });
+            await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+            const list = page.getByRole("list", { name: /League, step/ });
+            assert.ok(
+              await list.evaluate(
+                (el) =>
+                  el.scrollWidth <= el.clientWidth &&
+                  Array.from(el.querySelectorAll("button")).every((node) => {
+                    const box = node.getBoundingClientRect();
+                    return (
+                      box.left >= 0 &&
+                      box.right <= document.documentElement.clientWidth &&
+                      box.height >= 44 &&
+                      node.scrollWidth <= node.clientWidth
+                    );
+                  }),
+              ),
+            );
+            await list.getByRole("button", { name: "Divisions" }).press("Enter");
+            assert.equal(await list.locator('[aria-current="step"]').textContent(), "Divisions");
+            await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+            await page.setViewportSize({ width, height: 844 });
+          }
           await button("1. A").focus();
           await page.keyboard.press("ArrowRight");
           await page.keyboard.press("ArrowRight");
@@ -86,13 +110,13 @@ export async function checkGame(chrome) {
           await scan(width, "Settings");
           await page.keyboard.press("Escape");
           await focus(compact ? more : settings);
-          await button("Play").press("Enter");
+          await button("Review").press("Enter");
           assert.equal(
             await page
               .locator('[aria-current="step"]')
               .innerText()
               .then((s) => s.toLowerCase()),
-            "play",
+            "review",
           );
           await button("Edit team").press("Enter");
           await page.getByRole("dialog", { name: "Team name" }).waitFor();

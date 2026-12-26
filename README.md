@@ -5,7 +5,7 @@ A workspace for BlipIt libraries, including a dependency-free ES module for Guml
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.5.0/gumlark-blipit-core-0.5.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.5.1/gumlark-blipit-core-0.5.1.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.

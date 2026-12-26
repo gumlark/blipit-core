@@ -27,7 +27,13 @@ function Stage() {
       <div ref={overlay}>
         <span>{idle ? "Hidden controls" : "Visible controls"}</span>
         <TransportBar
-          playback={{ paused, onPausedChange: setPaused, onSkip: null, onReplay: null }}
+          playback={{
+            paused,
+            onPausedChange: setPaused,
+            pregame: true,
+            onSkip: () => setPaused(true),
+            onReplay: null,
+          }}
           settings={settings}
           onSettingsChange={(patch) => update({ ...settings, ...patch })}
           pacingOptions={[{ value: "medium", label: "Normal" }]}

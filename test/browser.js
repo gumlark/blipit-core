@@ -65,6 +65,7 @@ try {
       (await globalThis.axe.run()).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     );
     assert.deepEqual(issues, []);
+    assert.ok(await button("Skip intro and start play").isVisible());
     await button("Pause").tap();
     await button("Resume").press("Enter");
     if (width < 500) {

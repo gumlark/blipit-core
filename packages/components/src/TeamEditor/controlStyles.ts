@@ -8,6 +8,11 @@ export const ring = css`
 /** One line of a player's page: what it is, the control, and how it is now. */
 export const ControlRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  > input[type="range"] {
+    flex-basis: min(100%, 5em);
+  }
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
   min-height: ${({ theme }) => theme.sizes.btnLg};
@@ -16,7 +21,7 @@ export const ControlRow = styled.div`
 
 export const ControlLabel = styled.label`
   flex: none;
-  width: 84px;
+  width: min(100%, max(84px, 6em));
   overflow-wrap: anywhere;
   color: ${({ theme }) => theme.colors.textMuted};
   font-size: ${({ theme }) => theme.fontSizes.md};
@@ -24,7 +29,7 @@ export const ControlLabel = styled.label`
 
 export const ControlValue = styled.output`
   flex: none;
-  width: 88px;
+  width: min(100%, max(88px, 6em));
   overflow-wrap: anywhere;
   font-size: ${({ theme }) => theme.fontSizes.md};
   text-align: right;
@@ -105,7 +110,7 @@ export const Tick = styled.span`
 export const SwatchRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  flex: 1;
+  flex: 1 1 min(100%, 9em);
   min-width: 0;
 `;
 
@@ -113,6 +118,7 @@ export const SwatchDot = styled.span<{ $color: string }>`
   display: grid;
   place-items: center;
   width: min(34px, 100% - 4px);
+  line-height: 1;
   aspect-ratio: 1;
   color: ${({ theme }) => theme.colors.textLink};
   background: ${({ $color }) => $color};
@@ -153,7 +159,7 @@ export const Swatch = styled.label`
 export const Choices = styled.div`
   display: flex;
   flex-wrap: wrap;
-  flex: 1;
+  flex: 1 1 min(100%, 9em);
   min-width: 0;
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.borderForm};

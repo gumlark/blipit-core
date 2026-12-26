@@ -9,3 +9,8 @@ renderSportCard(game);
 transferMessage("cancel");
 // @ts-expect-error Only the four handshake messages are accepted.
 transferMessage("other");
+
+import { GameHeader } from "@gumlark/blipit-components/react";
+GameHeader({ game, items: [{ id: "test", icon: null, label: "nav", href: "/" }] });
+// @ts-expect-error Every navigation item needs a destination or handler.
+GameHeader({ game, items: [{ id: "test", icon: null, label: "nav" }] });

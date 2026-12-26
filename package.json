@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "tsc -p packages/tv",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/tv",
+    "build": "node scripts/compat.mjs && tsc -p packages/tv",
+    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js",

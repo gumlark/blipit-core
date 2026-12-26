@@ -1,3 +1,4 @@
+import { GameHeader, GameFooter } from "@gumlark/blipit-components/react";
 import { createRoot } from "react-dom/client";
 import { useRef, useState } from "react";
 import {
@@ -48,4 +49,55 @@ function Stage() {
     </section>
   );
 }
-createRoot(document.getElementById("stage")).render(<Stage />);
+createRoot(document.getElementById("stage")).render(
+  <>
+    <GameHeader
+      game={{ name: "BlipIt", id: "legends", art: { wordmark: "https://asset.test/stamp.svg" } }}
+      active="leagues"
+      items={[
+        {
+          id: "leagues",
+          label: "Leagues",
+          icon: (
+            <svg viewBox="0 0 20 20" width="20" height="20">
+              <circle cx="10" cy="10" r="6" fill="currentColor" />
+            </svg>
+          ),
+          href: "#league",
+        },
+        {
+          id: "teams",
+          label: "Teams",
+          icon: (
+            <svg viewBox="0 0 20 20" width="20" height="20">
+              <circle cx="10" cy="10" r="6" fill="currentColor" />
+            </svg>
+          ),
+          href: "#teams",
+        },
+        {
+          id: "help",
+          label: "Help",
+          icon: (
+            <svg viewBox="0 0 20 20" width="20" height="20">
+              <circle cx="10" cy="10" r="6" fill="currentColor" />
+            </svg>
+          ),
+          href: "#help",
+        },
+        {
+          id: "config",
+          label: "Settings",
+          icon: (
+            <svg viewBox="0 0 20 20" width="20" height="20">
+              <circle cx="10" cy="10" r="6" fill="currentColor" />
+            </svg>
+          ),
+          onPress: () => (document.body.dataset.settings = "opened"),
+        },
+      ]}
+    />
+    <Stage />
+    <GameFooter version="1.0" />
+  </>,
+);

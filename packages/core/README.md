@@ -5,7 +5,7 @@ A dependency-free ES module for Gumlark games and the sport selector. Contributi
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.3.0/gumlark-blipit-core-0.3.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.4.0/gumlark-blipit-core-0.4.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
@@ -38,3 +38,5 @@ const card = renderSportCard({
 ```
 
 Include the exported theme.css once. Use renderBrand for the same crest and name in a header. Pass trusted artwork and checked destinations from the game's config. Supply a typography stack via font and display, focus and action colors via focus, ink and accent, and optionally adjust radius, phonePosition, logoFit and logoWidth. Use themeTokens(theme) for custom CSS properties in React. Keep visual focus, text contrast and a 44px minimum target when overriding defaults.
+
+For new UI imports use @gumlark/blipit-components. Use @gumlark/blipit-core/progress for data-only imports.

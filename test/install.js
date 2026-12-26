@@ -24,6 +24,7 @@ try {
     ),
   );
   assert.deepEqual(packages.map((p) => p.name).sort(), [
+    "@gumlark/blipit-components",
     "@gumlark/blipit-config",
     "@gumlark/blipit-core",
     "@gumlark/blipit-tv",
@@ -46,18 +47,19 @@ try {
       "--input-type=module",
       "-e",
       `
- import {sports} from "@gumlark/blipit-core";
+ import {sports} from "@gumlark/blipit-core/progress";
+ import {Brand} from "@gumlark/blipit-components/react";
  import {TransportBar} from "@gumlark/blipit-tv";
  import eslint from "@gumlark/blipit-config/eslint";
  import style from "@gumlark/blipit-config/prettier";
  import {accessSync} from "node:fs";
- if(!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
- for(const path of ["core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
+ if(!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
+ for(const path of ["components/theme.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
  `,
     ],
     { cwd, stdio: "inherit" },
   );
-  console.log("Installed all three tarballs in an empty project");
+  console.log("Installed all four tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

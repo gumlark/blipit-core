@@ -1,4 +1,5 @@
 {
   "extends": "@gumlark/blipit-config/browser.json",
-  "include": ["packages/core/index.d.ts", "test/types.ts"]
+  "compilerOptions": { "skipLibCheck": false },
+  "include": ["packages/core/index.d.ts", "packages/components/*.d.ts", "test/types.ts"]
 }

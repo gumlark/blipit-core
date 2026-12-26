@@ -81,7 +81,7 @@ test("brand exports contain paths and every package carries the family license",
   assert.equal(brand.match(/<path /g).length, 6);
   assert.doesNotMatch(brand, /<text|<script|href=/);
   const license = await readFile("LICENSE", "utf8");
-  for (const pkg of ["core", "config", "tv"])
+  for (const pkg of ["core", "components", "config", "tv"])
     assert.equal(await readFile("packages/" + pkg + "/LICENSE", "utf8"), license);
   assert.equal(prettier.printWidth, 100);
   assert.ok(base.length > 2);

@@ -4,7 +4,8 @@ import { chromium } from "playwright";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { sports, renderSportCard } from "@gumlark/blipit-core";
+import { sports } from "@gumlark/blipit-core/progress";
+import { renderSportCard } from "@gumlark/blipit-components";
 const require = createRequire(import.meta.url);
 const script = (
   await build({
@@ -16,7 +17,10 @@ const script = (
     define: { "process.env.NODE_ENV": '"production"' },
   })
 ).outputFiles[0].text;
-const svg = await readFile(require.resolve("@gumlark/blipit-core/brand/wordmark.svg"), "utf8");
+const svg = await readFile(
+  require.resolve("@gumlark/blipit-components/brand/wordmark.svg"),
+  "utf8",
+);
 const art = "https://asset.test/stamp.svg";
 const chrome = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 try {
@@ -39,7 +43,7 @@ try {
         .join("") +
       '<div id="stage"></div></main></html>',
   );
-  for (const asset of ["@gumlark/blipit-core/theme.css", "@gumlark/blipit-tv/tv.css"])
+  for (const asset of ["@gumlark/blipit-components/theme.css", "@gumlark/blipit-tv/tv.css"])
     await page.addStyleTag({ path: require.resolve(asset) });
   await page.addScriptTag({ content: script });
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
@@ -62,7 +66,19 @@ try {
     assert.deepEqual(issues, []);
     await button("Pause").tap();
     await button("Resume").press("Enter");
-    await button("More").tap();
+    if (width < 500) {
+      const trigger = page.locator(".blipit-more-trigger");
+      await trigger.tap();
+      await page.keyboard.press("Escape");
+      assert.ok(await trigger.evaluate((b) => document.activeElement === b));
+      await trigger.tap();
+    }
+    await button("Settings").tap();
+    assert.equal(await page.evaluate(() => document.body.dataset.settings), "opened");
+    await page
+      .locator(".blipit-transport")
+      .getByRole("button", { name: "More", exact: true })
+      .tap();
     await button("Close").waitFor();
     await page.keyboard.press("Escape");
     assert.equal(

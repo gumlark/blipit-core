@@ -27,6 +27,7 @@ try {
     "@gumlark/blipit-components",
     "@gumlark/blipit-config",
     "@gumlark/blipit-core",
+    "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
   ]);
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
@@ -48,6 +49,10 @@ try {
       "--input-type=module",
       "-e",
       `
+ import {encodeFile,decodeFile} from "@gumlark/blipit-saves";
+ const expected={game:"legends",kind:"progress",schemaVersion:1};
+ const input=await encodeFile({...expected,data:{value:3}});
+ if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
  import {sports} from "@gumlark/blipit-core/progress";
  import {AppHeader,StudioFooter,ScheduleDays,GameThemeProvider} from "@gumlark/blipit-components/game";
  import {createBigChew} from "@gumlark/blipit-components/intro";
@@ -62,7 +67,7 @@ try {
     ],
     { cwd, stdio: "inherit" },
   );
-  console.log("Installed all four tarballs in an empty project");
+  console.log("Installed all five tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

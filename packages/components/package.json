@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-components",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Shared BlipIt brand, game navigation, footer, sport card and theming for static and React apps",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
@@ -31,7 +31,8 @@
     "./intro": {
       "types": "./dist/StudioIntro/bigChew.d.ts",
       "default": "./dist/StudioIntro/bigChew.js"
-    }
+    },
+    "./help.css": "./help.css"
   },
   "files": [
     "index.js",
@@ -42,7 +43,8 @@
     "brand",
     "react.js",
     "react.d.ts",
-    "dist"
+    "dist",
+    "help.css"
   ],
   "engines": {
     "node": ">=22"

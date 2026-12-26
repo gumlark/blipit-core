@@ -7,14 +7,18 @@ A workspace for BlipIt libraries, including a dependency-free ES module for Guml
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.5.1/gumlark-blipit-core-0.5.1.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.6.0/gumlark-blipit-core-0.6.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
 
+## Binary saves
+
+Use [@gumlark/blipit-saves](packages/saves) for .blipit files. Each game reads a known game ID, export kind and schema version. Check the stamp, validate the decoded payload locally and confirm the effects with the player. Never infer the import destination from a filename.
+
 ## Portable progress
 
-Use `encodeBackup(game, data)` and `decodeBackup(file, game)` with a stable game ID and JSON-safe data. The v1 envelope records the game, creation time, payload and SHA-256 checksum. It requires Web Crypto and limits the file to 128 MiB. A checksum detects accidental changes. Treat files as untrusted and validate the decoded payload against your own schemas. Keep older readers when introducing a new format.
+For the internal cross-window string protocol use `encodeBackup(game, data)` and `decodeBackup(file, game)` with a stable game ID and JSON-safe data. The v1 envelope records the game, creation time, payload and SHA-256 checksum. It requires Web Crypto and limits the file to 128 MiB. A checksum detects accidental changes. Treat files as untrusted and validate the decoded payload against your own schemas. Keep older readers when introducing a new format.
 
 The original window opens the paired /recover page on a user gesture. A receiver sends ready to its opener. Both sides use `matchesTransfer` with the specific window, exact origin and expected step before acting on a `transferMessage`. Send progress once, then await confirmed after local verification or cancel. Never put player records in a URL, log or analytics. Always offer file backup if either window is unavailable.
 
@@ -43,14 +47,14 @@ Include the exported theme.css once. Use renderBrand for the same crest and name
 
 ## Packages
 
-Each [release](https://github.com/gumlark/blipit-core/releases) contains four public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
+Each [release](https://github.com/gumlark/blipit-core/releases) contains five public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
 
 - [@gumlark/blipit-core](packages/core) contains the sport directory and portable progress. Use the /progress entry for games that want only the data APIs. Version 0.3 static UI imports still work through a compatibility build.
 - [@gumlark/blipit-components](packages/components) contains the React header, footer and brand, static sport card and theme tokens. It includes the [BlipIt mustache](packages/components/brand/mustache.svg), [wordmark](packages/components/brand/wordmark.svg) and [favicon](packages/components/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
-Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the four public workspaces after building by running `npm pack --workspaces`. Attach all four files to the same tag.
+Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. Pack the five public workspaces after building by running `npm pack --workspaces`. Attach all five files to the same tag.
 
 CI also installs each tarball in a temporary project and runs Chromium UI tests. For the same checks locally, run `npm run test:install`, `npx playwright install chromium` and `npm run test:browser` after `npm run check`. The private workspace root is never packaged.
 

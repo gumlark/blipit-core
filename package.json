@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "node scripts/compat.mjs && tsc -p packages/tv",
-    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv",
+    "build": "node scripts/compat.mjs && tsc -p packages/tv && tsc -p packages/components",
+    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js",
@@ -29,6 +29,7 @@
     "@testing-library/user-event": "^14.6.1",
     "playwright": "1.61.1",
     "axe-core": "^4.11.0",
-    "esbuild": "^0.27.0"
+    "esbuild": "^0.27.0",
+    "styled-components": "6.3.11"
   }
 }

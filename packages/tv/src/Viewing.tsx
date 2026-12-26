@@ -8,6 +8,8 @@ type SeatProps = {
   favorites: readonly { seat: Seat; label: string }[];
   steps: { places: number; rows: number };
   rowNumber: number;
+  rowText?: string;
+  seatText?: string;
   hint?: ReactNode;
   children?: ReactNode;
 };
@@ -18,6 +20,8 @@ export function SeatPicker({
   favorites,
   steps,
   rowNumber,
+  rowText,
+  seatText,
   hint,
   children,
 }: SeatProps) {
@@ -61,7 +65,7 @@ export function SeatPicker({
           max={steps.rows}
           value={Math.round(choice.row * steps.rows)}
           aria-label="Row, front to back"
-          aria-valuetext={"Row " + rowNumber}
+          aria-valuetext={rowText ?? "Row " + rowNumber}
           onChange={(e) => pick({ row: Number(e.target.value) / Math.max(1, steps.rows) })}
         />
       </label>
@@ -73,7 +77,7 @@ export function SeatPicker({
           max={steps.places}
           value={place}
           aria-label="Seat along the row"
-          aria-valuetext={"Seat " + (place + 1)}
+          aria-valuetext={seatText ?? "Seat " + (place + 1)}
           onChange={(e) => pick({ place: Number(e.target.value) / Math.max(1, steps.places) })}
         />
       </label>
@@ -95,7 +99,7 @@ export function Binoculars({ view, children }: { view: View; children?: ReactNod
 type Row = { id: string; label: string; note?: string; icon?: ReactNode };
 export type MenuItem = Row &
   (
-    | { kind: "action"; onPress: (() => void) | null }
+    | { kind: "action"; pressed?: boolean; onPress: (() => void) | null }
     | {
         kind: "choice";
         value: string;
@@ -125,6 +129,7 @@ export function MorePanel({ items, onClose }: { items: readonly MenuItem[]; onCl
               <button
                 type="button"
                 disabled={!item.onPress}
+                aria-pressed={item.pressed}
                 onClick={() => {
                   onClose();
                   item.onPress?.();
@@ -164,7 +169,13 @@ export function MorePanel({ items, onClose }: { items: readonly MenuItem[]; onCl
   );
 }
 
-export type Channel = { id: string; label: string; level: number; muted: boolean };
+export type Channel = {
+  sliderLabel?: string;
+  id: string;
+  label: string;
+  level: number;
+  muted: boolean;
+};
 export function AudioMixer({
   channels,
   onChange,
@@ -183,6 +194,7 @@ export function AudioMixer({
               type="range"
               min={0}
               max={100}
+              aria-label={channel.sliderLabel}
               aria-valuetext={channel.level + "%"}
               value={channel.level}
               onChange={(e) =>
@@ -205,11 +217,17 @@ export function AudioMixer({
 }
 
 export function BroadcastPanel({
+  closeLabel = "Close",
+  role = "region",
+  label,
   title,
   onClose,
   children,
 }: {
   title: string;
+  closeLabel?: string;
+  role?: "region" | "dialog";
+  label?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -225,7 +243,9 @@ export function BroadcastPanel({
   return (
     <section
       className="blipit-panel"
-      aria-labelledby={id}
+      role={role}
+      aria-label={label}
+      aria-labelledby={label ? undefined : id}
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.defaultPrevented) {
           e.preventDefault();
@@ -235,7 +255,7 @@ export function BroadcastPanel({
     >
       <header>
         <h2 id={id}>{title}</h2>
-        <button type="button" ref={close} onClick={onClose}>
+        <button type="button" ref={close} onClick={onClose} aria-label={closeLabel}>
           Close
         </button>
       </header>

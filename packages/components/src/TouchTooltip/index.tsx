@@ -16,36 +16,19 @@ interface Props {
   triggerTestId?: string;
 }
 
-/**
- * Accessible tooltip that works on **both desktop hover and mobile tap**.
- *
- * Why this exists: native `<span title="…">` tooltips do not display on touch
- * devices (no hover state), so the steal/bunt/IBB explanations in the Manager
- * Decision Tuning panel were invisible on phones. This component:
- *
- * - Tap on touch devices toggles a small popover; tap-outside or tap-again
- *   dismisses it. A visible × close glyph is rendered inside the bubble on
- *   touch devices (`hover: none`) so users have an explicit dismiss affordance
- *   without needing to tap-outside.
- * - Desktop hover continues to work (CSS `(hover: hover)` media query) so
- *   existing UX is preserved.
- * - Keyboard `Escape` closes the popover.
- * - The `title` attribute is kept as a fallback so right-click → inspect and
- *   some assistive-tech surfaces still show the text.
- * - The Bubble uses the HTML `hidden` attribute (+ CSS override to keep it in
- *   layout) so the desktop hover selector still fires and ARIA references remain
- *   valid while the bubble is closed.
- *
- * Use sparingly for short helper text. For long-form explanations, link to the
- * Help page instead.
- */
+/** Hover previews the description. Tapping or clicking pins it until dismissed. */
 const TouchTooltip: React.FunctionComponent<Props> = ({ label, children = "ⓘ", triggerTestId }) => {
-  const [open, setOpen] = React.useState(false);
+  const [pinned, setPinned] = React.useState(false);
+  const [hover, setHover] = React.useState<"outside" | "preview" | "dismissed">("outside");
+  const open = pinned || hover === "preview";
   const wrapperRef = React.useRef<HTMLSpanElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const bubbleId = React.useId();
 
-  const close = React.useCallback(() => setOpen(false), []);
+  const close = React.useCallback(() => {
+    setPinned(false);
+    setHover((state) => (state === "outside" ? state : "dismissed"));
+  }, []);
 
   // Close on outside pointer-down or Escape key.
   React.useEffect(() => {
@@ -53,53 +36,52 @@ const TouchTooltip: React.FunctionComponent<Props> = ({ label, children = "ⓘ",
 
     const onPointerDown = (e: PointerEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        close();
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        // stopImmediatePropagation prevents other document-level Escape
-        // handlers (e.g. a parent panel) from firing when the tooltip itself
-        // is what the user intends to dismiss.
+        // Consume Escape before React panel handlers and the native dialog cancel action.
+        e.preventDefault();
         e.stopImmediatePropagation();
-        setOpen(false);
+        if (wrapperRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+        close();
       }
     };
 
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
-    <Wrapper ref={wrapperRef}>
+    <Wrapper
+      ref={wrapperRef}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse" && window.matchMedia?.("(hover: hover)").matches)
+          setHover("preview");
+      }}
+      onPointerLeave={() => setHover("outside")}
+    >
       <Trigger
         ref={triggerRef}
         type="button"
         aria-label="More info"
         aria-describedby={open ? bubbleId : undefined}
         aria-expanded={open}
-        // Native `title` retained as a fallback for assistive tech and
-        // browser dev-tools surfaces — does NOT render on touch devices,
-        // which is exactly why this component exists.
-        title={label}
+        title={hover === "outside" ? label : undefined}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((v) => !v);
+          if (pinned) close();
+          else setPinned(true);
         }}
         data-testid={triggerTestId}
       >
         {children}
       </Trigger>
-      {/*
-       * The `hidden` attribute is used instead of a CSS `display:none` / prop
-       * toggle so the element stays in the DOM (keeping aria-describedby valid)
-       * and the desktop :hover selector still fires. The Bubble styled component
-       * overrides [hidden]→display:none with display:block + visibility:hidden.
-       */}
       <Bubble
         id={bubbleId}
         hidden={!open}

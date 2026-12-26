@@ -34,18 +34,6 @@ export const Trigger = styled.button`
   }
 `;
 
-/**
- * Bubble — the floating tooltip popover.
- *
- * Using the HTML `hidden` attribute (managed by React) lets us keep the
- * element in the DOM for ARIA references and for the desktop-hover CSS
- * selector to work, while semantically communicating "not relevant" to
- * assistive technology.
- *
- * The browser's default `[hidden] { display: none }` stylesheet would kill
- * hover on the parent Wrapper, so we override it to `display: block` and
- * rely on `visibility` + `opacity` for the show/hide animation instead.
- */
 export const Bubble = styled.span`
   position: absolute;
   z-index: 50;
@@ -65,34 +53,16 @@ export const Bubble = styled.span`
   text-align: left;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 
-  /* ── Hidden state (default) ─────────────────────────────────────────────
-     Override the browser's [hidden]→display:none so the element stays in
-     layout and the ${Wrapper}:hover selector (desktop) still fires. */
   &[hidden] {
-    display: block;
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 100ms ease-in,
-      visibility 0s linear 100ms;
+    display: none;
   }
 
-  /* ── Visible state ──────────────────────────────────────────────────── */
-  &:not([hidden]) {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transition: opacity 100ms ease-in;
-  }
-
-  /* On devices that can hover (desktop), also show on hover regardless of
-     the tap-toggle state, so existing hover UX is preserved. */
-  ${mq.canHover} {
-    ${Wrapper}:hover & {
-      visibility: visible;
-      opacity: 1;
-    }
+  /* Bridge the pointer path between the trigger and the floating description. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 6px;
   }
 
   /* Small downward arrow */

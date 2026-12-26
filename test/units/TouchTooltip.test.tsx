@@ -6,8 +6,9 @@ import * as React from "react";
 
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 
+import { BroadcastPanel } from "@gumlark/blipit-tv";
 import TouchTooltip from "@gumlark/blipit-components/game/TouchTooltip/index";
 
 function render(ui: React.ReactElement) {
@@ -134,4 +135,43 @@ describe("TouchTooltip", () => {
     await userEvent.click(trigger);
     expect(bubble).toHaveAttribute("hidden");
   });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+it("consumes the first Escape inside a TV panel and lets the second reach the panel", async () => {
+  const close = vi.fn();
+  render(
+    <BroadcastPanel title="Settings" onClose={close}>
+      <TouchTooltip label="Replay help" triggerTestId="tt" />
+    </BroadcastPanel>,
+  );
+  const trigger = screen.getByTestId("tt");
+  const user = userEvent.setup();
+  await user.click(trigger);
+  await user.keyboard("{Escape}");
+  expect(trigger).toHaveFocus();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(close).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  expect(close).toHaveBeenCalledTimes(1);
+});
+it("dismisses a hover preview under a stationary mouse until it leaves and returns", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  render(<TouchTooltip label="Help" triggerTestId="tt" />);
+  const trigger = screen.getByTestId("tt");
+  const user = userEvent.setup();
+  await user.hover(trigger);
+  expect(screen.getByRole("tooltip")).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(trigger).not.toHaveAttribute("title");
+  expect(trigger).not.toHaveFocus();
+  await user.unhover(trigger);
+  await user.hover(trigger);
+  expect(screen.getByRole("tooltip")).toBeVisible();
+  await user.click(trigger);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("tooltip")).toBeNull();
 });

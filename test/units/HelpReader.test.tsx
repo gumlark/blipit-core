@@ -5,9 +5,10 @@ import userEvent from "@testing-library/user-event";
 import { GameThemeProvider, HelpReader } from "@gumlark/blipit-components/game";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const initialUrl = location.href;
 afterEach(() => {
   cleanup();
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", initialUrl);
 });
 const topics = [
   {
@@ -224,6 +225,48 @@ describe("HelpReader", () => {
     allTopics().focus();
     rerender(<Reader initialId="saves" title="Updated guide" />);
     expect(allTopics()).toHaveFocus();
+  });
+
+  it("keeps embedded section IDs, focus and scrolling local without changing the game's URL", async () => {
+    const user = userEvent.setup();
+    history.replaceState(null, "", "/game?league=3#transfer");
+    const before = location.href;
+    const props = {
+      topics,
+      currentId: "saves",
+      homeHref: "/help/",
+      onBack: vi.fn(),
+      onNavigate: vi.fn(),
+      embedded: true,
+    };
+    render(
+      <GameThemeProvider>
+        <h2 id="transfer" tabIndex={-1}>
+          Game control
+        </h2>
+        <HelpReader {...props} />
+        <HelpReader {...props} />
+      </GameThemeProvider>,
+    );
+    expect(screen.getAllByRole("heading", { name: "Saved games" })[1]).toHaveFocus();
+    const sections = screen.getAllByRole("heading", { name: "Move a save" });
+    const links = screen.getAllByRole("link", { name: "Move a save" });
+    expect(new Set(["transfer", ...sections.map((s) => s.id)]).size).toBe(3);
+    for (const [i, section] of sections.entries()) {
+      expect(section.closest("section")).toHaveAttribute("aria-labelledby", section.id);
+      expect(links[i]).toHaveAttribute("href", "#" + encodeURIComponent(section.id));
+      section.scrollIntoView = vi.fn();
+      if (i === 0) {
+        links[i].focus();
+        await user.keyboard("{Enter}");
+      } else {
+        expect(fireEvent.click(links[i])).toBe(false);
+      }
+      expect(section).toHaveFocus();
+      expect(section.scrollIntoView).toHaveBeenCalledOnce();
+      expect(location.href).toBe(before);
+    }
+    expect(props.onNavigate).not.toHaveBeenCalled();
   });
 
   it("lets the host retain a controlled search when switching pages", async () => {

@@ -4,8 +4,8 @@ export const maxFileBytes = 128 * 1024 * 1024;
 const headerSize = 18,
   digestSize = 32,
   maxStamp = 512;
-const utf8 = new TextEncoder();
-const magic = utf8.encode("BLIPIT");
+const utf8 = /* @__PURE__ */ new TextEncoder();
+const magic = /* @__PURE__ */ utf8.encode("BLIPIT");
 const kinds = ["progress", "save", "team", "league", "player", "roster"];
 export class SaveFileError extends Error {
   constructor(code, message) {

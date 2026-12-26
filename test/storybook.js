@@ -28,7 +28,7 @@ try {
   assert.ok(res.ok());
   const entries = Object.values((await res.json()).entries);
   const stories = entries.filter((entry) => entry.type === "story");
-  assert.ok(stories.length >= 20);
+  assert.ok(stories.length >= 24);
   await page.goto(base + "?path=/story/start-here--guide");
   await page
     .frameLocator("#storybook-preview-iframe")
@@ -68,6 +68,47 @@ try {
         console.log(id, width, overflow, JSON.stringify(issues));
         results.push(id);
       }
+    }
+    if (id === "game-reading-and-editing--help") {
+      const search = page.getByRole("searchbox", { name: "Search help" });
+      await search.fill("nonsense");
+      await page
+        .getByRole("status")
+        .filter({ hasText: /No results/ })
+        .waitFor();
+      await search.fill("season");
+      await page.getByRole("link", { name: "Start a league" }).press("Enter");
+      const url = page.url();
+      await page.getByRole("link", { name: "Choose clubs" }).tap();
+      assert.equal(page.url(), url);
+      assert.equal(await page.locator(":focus").innerText(), "Choose clubs");
+      await page.getByRole("link", { name: "All topics" }).press("Enter");
+      assert.equal(await search.inputValue(), "season");
+      assert.equal(await page.locator(":focus").innerText(), "How to Play");
+    }
+    if (id === "game-reading-and-editing--preview") {
+      const surface = page.getByTestId("look-surface");
+      await page.getByRole("button", { name: "Zoom in", exact: true }).tap();
+      assert.equal(await surface.getAttribute("data-zoom"), "1.25");
+      await surface.press("Home");
+      assert.equal(await surface.getAttribute("data-zoom"), "1");
+    }
+    if (id === "game-backup--backup-panel") {
+      await page.getByRole("button", { name: "Prepare backup" }).press("Enter");
+      const ready = page.waitForEvent("download");
+      await page.getByRole("link", { name: "Download backup" }).tap();
+      const file = await ready;
+      assert.match(file.suggestedFilename(), /\.blipit$/);
+      const picker = page.locator("input[type=file]");
+      await picker.setInputFiles(await file.path());
+      await page.getByRole("heading", { name: "Check your backup" }).waitFor();
+      const confirm = page.getByRole("button", { name: "Use this copy" });
+      assert.equal(await confirm.isDisabled(), true);
+      await page.getByRole("checkbox").press("Space");
+      assert.equal(await confirm.isEnabled(), true);
+      await confirm.tap();
+      await page.getByText(/Sample confirmed/).waitFor();
+      await file.delete();
     }
     if (id === "core-progress--backup") {
       await page.getByText("Verify sample").tap();

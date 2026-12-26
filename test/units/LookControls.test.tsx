@@ -77,6 +77,30 @@ describe("preview controls", () => {
     expect(onFocusChange).toHaveBeenLastCalledWith("waist");
   });
 
+  it("leaves vertical arrows to the page and turns by the same steps as the buttons", () => {
+    const parentKey = vi.fn();
+    render(
+      <div onKeyDown={parentKey}>
+        <Preview />
+      </div>,
+    );
+    surface().focus();
+    key("+");
+    for (const arrow of ["ArrowUp", "ArrowDown"]) {
+      expect(key(arrow)).toBe(true);
+      expect([zoom(), turn()]).toEqual([1.25, 0]);
+    }
+    for (const direction of ["Left", "Right"]) {
+      key("Home");
+      fireEvent.click(button("Turn " + direction.toLowerCase()));
+      const angle = turn();
+      key("Home");
+      expect(key("Arrow" + direction)).toBe(false);
+      expect(turn()).toBe(angle);
+    }
+    expect(parentKey).toHaveBeenCalledTimes(2);
+  });
+
   it("handles plain keys only on the surface and keeps browser shortcuts", () => {
     render(<Preview />);
     surface().focus();
@@ -116,6 +140,8 @@ describe("preview controls", () => {
     node.focus();
     expect(wheel({ ctrlKey: true })).toBe(true);
     expect(wheel({ metaKey: true })).toBe(true);
+    expect(wheel({ altKey: true })).toBe(true);
+    expect(wheel({ shiftKey: true })).toBe(true);
     expect(zoom()).toBe(1);
     expect(wheel()).toBe(false);
     expect(zoom()).toBeCloseTo(Math.exp(0.12));

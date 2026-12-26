@@ -178,12 +178,10 @@ export function useLookControls<F extends string = never>({
         case "ArrowRight":
           rotate(1);
           break;
-        case "ArrowUp":
         case "+":
         case "=":
           zoomIn();
           break;
-        case "ArrowDown":
         case "-":
           zoomOut();
           break;

@@ -24,5 +24,8 @@
   ],
   "peerDependencies": {
     "react": ">=18 <20"
-  }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

@@ -8,7 +8,7 @@ export const Guide = {
   render: () => (
     <main data-example="Guide" className="catalog">
       <img src={logo} className="brand" alt="BlipIt" />
-      <div className="eyebrow">Gumlark · Design system · 0.5.1</div>
+      <div className="eyebrow">Gumlark · Design system · 0.6.0</div>
       <h1>Build a BlipIt game</h1>
       <p>
         Explore the real controls behind Baseball Legends and Hockey Dynasty. Use the sidebar to
@@ -26,11 +26,12 @@ export const Guide = {
           [
             "03",
             "Core",
-            "Game addresses and a working backup round trip.",
-            "core-progress--backup",
+            "Game addresses and trusted transfer origins.",
+            "core-progress--directory",
           ],
+          ["04", "Saves", "Encode and verify a versioned .blipit file.", "core-progress--backup"],
           [
-            "04",
+            "05",
             "Config",
             "Install the TypeScript, ESLint and Prettier presets.",
             "config-tooling--presets",
@@ -50,11 +51,11 @@ export const Guide = {
       </p>
       <pre className="snippet">
         {
-          "npm install https://github.com/gumlark/blipit-core/releases/download/v0.5.1/gumlark-blipit-components-0.5.1.tgz\nnpm install react@19 react-dom@19 styled-components@^6.3.10"
+          "npm install https://github.com/gumlark/blipit-core/releases/download/v0.6.0/gumlark-blipit-components-0.6.0.tgz\nnpm install react@19 react-dom@19 styled-components@^6.3.10"
         }
       </pre>
       <div className="links">
-        <a href="https://github.com/gumlark/blipit-core/releases/tag/v0.5.1">All four archives</a>
+        <a href="https://github.com/gumlark/blipit-core/releases/tag/v0.6.0">All five archives</a>
         <a href="https://github.com/gumlark/blipit-core/blob/main/docs/shared-ui.md">
           Shared UI decisions
         </a>

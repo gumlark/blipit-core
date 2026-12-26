@@ -33,6 +33,8 @@ export type HelpTopic = {
 export type HelpReaderProps = {
   topics: readonly HelpTopic[];
   currentId?: string | null;
+  /** Use local section navigation in a dialog or other surface that shares the host URL. */
+  embedded?: boolean;
   homeHref: string;
   onNavigate: (id: string | null) => void;
   onBack: () => void;
@@ -72,6 +74,7 @@ function matches(topic: HelpTopic, query: string) {
 export function HelpReader({
   topics,
   currentId = null,
+  embedded = false,
   homeHref,
   onNavigate,
   onBack,
@@ -86,6 +89,8 @@ export function HelpReader({
   const previous = React.useRef<string | null | undefined>(undefined);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const id = React.useId();
+  const headings = React.useRef(new Map<string, HTMLHeadingElement>());
+  const sectionId = (name: string) => (embedded ? id + "-" + name : name);
   const topic = topics.find((t) => t.id === currentId);
   const showingArticle = currentId !== null;
   const list = new Map<string, HelpTopic[]>();
@@ -99,13 +104,13 @@ export function HelpReader({
   React.useEffect(() => {
     if (previous.current === currentId) return;
     previous.current = currentId;
-    const anchor = window.location.hash.slice(1);
-    const section = topics
-      .find((t) => t.id === currentId)
-      ?.sections.find((s) => encodeURIComponent(s.id) === anchor || s.id === anchor);
-    const target = section && document.getElementById(section.id);
+    // An embedding game's hash belongs to the game, even if it matches a section ID.
+    const anchor = embedded ? "" : window.location.hash.slice(1);
+    const section =
+      anchor && topic?.sections.find((s) => encodeURIComponent(s.id) === anchor || s.id === anchor);
+    const target = section && headings.current.get(section.id);
     (target || heading.current)?.focus();
-  }, [currentId, topics]);
+  }, [currentId, topic, embedded]);
   const navigate = (next: string | null) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!normalClick(e)) return;
     e.preventDefault();
@@ -147,9 +152,17 @@ export function HelpReader({
               {topic.sections.map((s) => (
                 <a
                   key={s.id}
-                  href={"#" + encodeURIComponent(s.id)}
+                  href={"#" + encodeURIComponent(sectionId(s.id))}
                   onClick={(e) => {
-                    if (normalClick(e)) document.getElementById(s.id)?.focus();
+                    if (!normalClick(e)) return;
+                    const target = headings.current.get(s.id);
+                    if (!embedded) {
+                      target?.focus();
+                      return;
+                    }
+                    e.preventDefault();
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView?.({ block: "start" });
                   }}
                 >
                   {s.title}
@@ -157,8 +170,15 @@ export function HelpReader({
               ))}
             </nav>
             {topic.sections.map((s) => (
-              <section key={s.id} className="help-section" aria-labelledby={s.id}>
-                <h2 id={s.id} tabIndex={-1}>
+              <section key={s.id} className="help-section" aria-labelledby={sectionId(s.id)}>
+                <h2
+                  id={sectionId(s.id)}
+                  tabIndex={-1}
+                  ref={(node) => {
+                    if (node) headings.current.set(s.id, node);
+                    else headings.current.delete(s.id);
+                  }}
+                >
                   {s.title}
                 </h2>
                 {s.content}

@@ -1,0 +1,9 @@
+# BlipIt TV
+
+React 18 or 19 is the only runtime peer. Import `@gumlark/blipit-tv/tv.css` under a .blipit-tv container and set the same --blipit-* custom properties used for sport cards. For existing games supply slots to TransportBar and ReplayBar to reuse the game's styled components and icons without loading this CSS. These controls come from gumlark/blipit-legends at 40d6f30aa, packages/broadcast/src/components, licensed GPL-3.0-only.
+
+TransportBar accepts the game's live playback object, settings (watching, pacing, camera), pacingOptions, cameraOptions, onSettingsChange, canManage, gameOver, openPanel and onTogglePanel. Put pace and camera in Settings too for narrow screens. Pass null for unavailable skip and replay. Radio hides the picture controls. ReplayBar takes a normalized position, speed and callbacks in replay. Use useIdleControls with locked set for decisions and open panels. Attach useFullscreen to the element containing the picture, scoreboard and panels together. Apply fixed positioning with safe-area padding when fillsViewport is true. Bind useShortcuts only while the stage has keyboard control.
+
+Use BroadcastPanel with MorePanel for actions, settings and manager choices. AudioMixer keeps mute separate from level (0 to 100). Save both in the game. SeatPicker takes section IDs, normalized row and place, steps and favorites. The game supplies the venue map as children. Binoculars subscribes to a live view and accepts a custom mask. Keep simulation, ballpark or rink geometry, audio files, announcer scripts, score rules and storage adapters with each sport.
+
+Menus return focus on close. Keep focus visible, retain a labeled native alternative for every map action and provide keyboard and touch access to every control. Include accessibility checks in reviews.

@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm test
-      - run: npm pack --dry-run
+      - run: npm ci --ignore-scripts
+      - run: npm run check

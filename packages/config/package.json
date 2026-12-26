@@ -1,0 +1,35 @@
+{
+  "name": "@gumlark/blipit-config",
+  "version": "0.3.0",
+  "author": "Gumlark <hello@gumlark.com>",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gumlark/blipit-core.git"
+  },
+  "description": "Shared BlipIt browser, TypeScript, ESLint and formatting presets",
+  "exports": {
+    "./tsconfig.json": "./tsconfig.json",
+    "./browser.json": "./browser.json",
+    "./prettier": "./prettier.js",
+    "./eslint": "./eslint.js"
+  },
+  "files": [
+    "*.json",
+    "*.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "dependencies": {
+    "@eslint/js": "^10.0.0",
+    "globals": "^16.5.0",
+    "typescript-eslint": "^8.48.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-config-prettier": "^10.1.0"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0",
+    "typescript": ">=5.7 <6.0"
+  }
+}

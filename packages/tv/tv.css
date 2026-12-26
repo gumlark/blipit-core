@@ -1,0 +1,125 @@
+.blipit-tv {
+  container: blipit-tv / inline-size;
+  color: var(--blipit-cream, #ffedc8);
+  font-family: var(--blipit-font, system-ui, sans-serif);
+  accent-color: var(--blipit-accent, #ffd477);
+  color-scheme: dark;
+}
+.blipit-tv :is(.blipit-transport, .blipit-replay, .blipit-panel) {
+  background: var(--blipit-deep, #071821);
+  border: 1px solid #ffffff40;
+  border-radius: var(--blipit-radius, 0.85rem);
+  padding: 0.25rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.blipit-tv :is(button, select, input) {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  font: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.blipit-tv :is(button, select) {
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+}
+.blipit-tv select {
+  border-color: #ffffff55;
+  background: var(--blipit-deep, #071821);
+}
+.blipit-tv button:is(:hover:enabled, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--blipit-accent, #ffd477);
+  color: var(--blipit-ink, #071821);
+}
+.blipit-tv :disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.blipit-tv :focus-visible {
+  outline: 3px solid var(--blipit-focus, #fff3ce);
+  outline-offset: 1px;
+}
+.blipit-transport,
+.blipit-replay,
+.blipit-quick,
+.blipit-mixer div,
+.blipit-panel header,
+.blipit-seats [role="group"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.blipit-transport button,
+.blipit-more button,
+.blipit-more label,
+.blipit-mixer label,
+.blipit-seats label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.blipit-quick {
+  gap: 0.5rem;
+}
+.blipit-replay input,
+.blipit-seats input,
+.blipit-mixer input {
+  flex: 1;
+  min-width: 44px;
+}
+.blipit-tv .blipit-panel {
+  padding: 1rem;
+  overflow: auto;
+  max-height: var(--blipit-panel-height, 55dvh);
+  scroll-padding: 1rem;
+}
+.blipit-panel h2 {
+  font-size: 1.125rem;
+  margin: 0;
+}
+.blipit-seats select,
+.blipit-more li > * {
+  width: 100%;
+}
+.blipit-more {
+  list-style: none;
+  padding: 0;
+}
+.blipit-more li > * {
+  justify-content: start;
+  text-align: left;
+}
+.blipit-more select {
+  max-width: 50%;
+  margin-left: auto;
+}
+.blipit-more small {
+  display: block;
+}
+.blipit-binoculars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  mask:
+    radial-gradient(circle closest-side at 35% 50%, transparent 92%, black),
+    radial-gradient(circle closest-side at 65% 50%, transparent 92%, black);
+  mask-composite: intersect;
+}
+@container blipit-tv (width < 840px) {
+  .blipit-quick {
+    display: none;
+  }
+}
+@container blipit-tv (width < 480px) {
+  .blipit-manager,
+  .blipit-skip {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "BlipIt sport directory, portable backup envelopes and browser handoff",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
@@ -14,19 +14,41 @@
       "types": "./index.d.ts",
       "default": "./index.js"
     },
-    "./theme.css": "./theme.css"
+    "./theme.css": "./theme.css",
+    "./brand/*": "./brand/*"
   },
   "files": [
     "index.js",
     "index.d.ts",
     "theme.css",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "brand"
   ],
   "scripts": {
-    "test": "node --test"
+    "build": "tsc -p packages/tv",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/tv",
+    "lint": "eslint . --max-warnings=0",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test test/*.test.js",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --include-workspace-root --dry-run"
   },
   "engines": {
     "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.8.0",
+    "typescript": "~5.9.3",
+    "jsdom": "^27.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1"
   }
 }

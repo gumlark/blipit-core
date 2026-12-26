@@ -1,0 +1,4 @@
+{
+  "extends": "@gumlark/blipit-config/browser.json",
+  "include": ["index.d.ts", "test/types.ts"]
+}

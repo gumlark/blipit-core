@@ -142,14 +142,14 @@ export const Mixer = {
 };
 export const Seating = {
   render: function Seating() {
-    const [seat, pick] = useState({ section: 1, row: 2, place: 3 });
+    const [seat, pick] = useState({ section: 1, row: 2 / 8, place: 3 / 12 });
     return (
       <Example
         from="tv"
         name="SeatPicker"
-        description="Choose a section, adjust your row and seat, then try a saved view."
+        description="Choose a section, adjust your row and seat, then try a saved view. Store both positions from 0 to 1. Convert them to whole numbers for the labels."
         code={
-          'import { SeatPicker } from "@gumlark/blipit-tv";\n<SeatPicker seat={seat} onChoose={pick} sections={sections} favorites={favorites}\n  rowNumber={seat.row+1} steps={{rows: 8, places: 12}} />'
+          'import { SeatPicker } from "@gumlark/blipit-tv";\n<SeatPicker seat={seat} onChoose={pick} sections={sections} favorites={favorites}\n  rowNumber={Math.round(seat.row * 8) + 1} steps={{rows: 8, places: 12}} />'
         }
         note="Supply meaningful row and seat names for your venue. Use the camera adapter to validate positions."
       >
@@ -161,10 +161,10 @@ export const Seating = {
               { id: 1, name: "Main stand" },
               { id: 2, name: "Upper deck" },
             ]}
-            favorites={[{ label: "Front row", seat: { section: 1, row: 0, place: 2 } }]}
-            rowNumber={seat.row + 1}
-            rowText={"Row " + (seat.row + 1)}
-            seatText={"Seat " + (seat.place + 1)}
+            favorites={[{ label: "Front row", seat: { section: 1, row: 0, place: 2 / 12 } }]}
+            rowNumber={Math.round(seat.row * 8) + 1}
+            rowText={"Row " + (Math.round(seat.row * 8) + 1)}
+            seatText={"Seat " + (Math.round(seat.place * 12) + 1)}
             steps={{ rows: 8, places: 12 }}
           />
         </div>

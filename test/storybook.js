@@ -83,6 +83,18 @@ try {
       await page.getByRole("button", { name: "Next", exact: true }).tap();
       await page.getByText(/3 \/ 4/).waitFor();
     }
+    if (id === "tv-broadcast--seating") {
+      const row = page.getByLabel("Row, front to back"),
+        seat = page.getByLabel("Seat along the row");
+      assert.equal(await row.inputValue(), "2");
+      assert.equal(await seat.inputValue(), "3");
+      assert.equal(await seat.getAttribute("aria-valuetext"), "Seat 4");
+      await row.press("ArrowRight");
+      assert.equal(await row.getAttribute("aria-valuetext"), "Row 4");
+      await page.getByRole("button", { name: "Front row" }).tap();
+      assert.equal(await seat.getAttribute("aria-valuetext"), "Seat 3");
+      assert.equal(await row.getAttribute("aria-valuetext"), "Row 1");
+    }
     if (id === "tv-broadcast--transport") {
       await page.getByRole("button", { name: "Pause" }).tap();
       await page.getByText(/Paused ·/).waitFor();

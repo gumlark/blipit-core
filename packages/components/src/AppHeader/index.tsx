@@ -79,7 +79,9 @@ export default function AppHeader({
   }, []);
 
   React.useLayoutEffect(() => setPanel(null), [route]);
-  React.useLayoutEffect(() => onPanelChange?.(panel !== null), [panel, onPanelChange]);
+  React.useLayoutEffect(() => {
+    onPanelChange?.(panel !== null);
+  }, [panel, onPanelChange]);
 
   const close = () => {
     setPanel(null);

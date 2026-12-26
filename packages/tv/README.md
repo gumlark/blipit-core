@@ -7,3 +7,5 @@ TransportBar accepts the game's live playback object, settings (watching, pacing
 Use BroadcastPanel with MorePanel for actions, settings and manager choices. AudioMixer keeps mute separate from level (0 to 100). Save both in the game. SeatPicker takes section IDs, normalized row and place, steps and favorites. The game supplies the venue map as children. Binoculars subscribes to a live view and accepts a custom mask. Keep simulation, ballpark or rink geometry, audio files, announcer scripts, score rules and storage adapters with each sport.
 
 Menus return focus on close. Keep focus visible, retain a labeled native alternative for every map action and provide keyboard and touch access to every control. Include accessibility checks in reviews.
+
+BroadcastPanel accepts role, label, onClose and closeLabel. Set pressed on toggle actions in MorePanel. Supply ReplayBar.rates for game-specific playback rates, rowText and seatText to SeatPicker for spoken values and sliderLabel per AudioMixer channel. Keep the scoreboard and overlays inside the fullscreen element. Use the game adapter for saved viewpoints, valid camera positions and manager decisions.

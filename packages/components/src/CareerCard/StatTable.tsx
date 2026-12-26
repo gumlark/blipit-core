@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export type CardRow<T> = {
-  part: { key: string; label: string; fullName: string; note?: string };
+  part: { key: string; seasonKey?: string; label: string; fullName: string; note?: string };
   totals: T;
 };
 export type CardRows<T> = {
@@ -38,7 +38,7 @@ const LAST_SEASONS = 5;
 
 type Props<Totals> = {
   caption: string;
-  columns: StatColumn<Totals>[];
+  columns: readonly StatColumn<Totals>[];
   rows: CardRows<Totals>;
   chosenKey: string;
   onChoose: (key: string) => void;
@@ -53,23 +53,26 @@ const StatTable = <Totals,>({
   onChoose,
 }: Props<Totals>): React.ReactElement => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const seasonCount = leagues.reduce((count, { rows }) => count + rows.length, 0);
+  // A regular season and its playoffs travel together when older years fold.
+  const seasonOf = (league: string, { part }: CardRow<Totals>) =>
+    JSON.stringify([league, part.seasonKey ?? part.key]);
+  const seasons = [
+    ...new Set(leagues.flatMap(({ key, rows }) => rows.map((row) => seasonOf(key, row)))),
+  ];
+  const seasonCount = seasons.length;
   const canFold = seasonCount > MOST_SEASONS;
-  const isChosenOld = leagues
-    .flatMap(({ rows }) => rows)
-    .slice(0, -LAST_SEASONS)
-    .some(({ part }) => part.key === chosenKey);
-  const hidden = !canFold || isOpen || isChosenOld ? 0 : seasonCount - LAST_SEASONS;
-  // The older ones come first.
-  let toSkip = hidden;
-  const shownLeagues = leagues
-    .map((league) => {
-      const rows = league.rows.slice(toSkip);
-      toSkip = Math.max(0, toSkip - league.rows.length);
-      return { ...league, rows };
-    })
-    .filter(({ rows }) => rows.length > 0);
-
+  const recent = new Set(seasons.slice(-LAST_SEASONS));
+  const isChosenOld = leagues.some(({ key, rows }) =>
+    rows.some((row) => row.part.key === chosenKey && !recent.has(seasonOf(key, row))),
+  );
+  const shownLeagues = (
+    !canFold || isOpen || isChosenOld
+      ? leagues
+      : leagues.map((league) => ({
+          ...league,
+          rows: league.rows.filter((row) => recent.has(seasonOf(league.key, row))),
+        }))
+  ).filter(({ rows }) => rows.length);
   const rowOf = ({ part, totals }: CardRow<Totals>, Tr = StatRow) => (
     <Tr key={part.key} $chosen={part.key === chosenKey}>
       <th scope="row">

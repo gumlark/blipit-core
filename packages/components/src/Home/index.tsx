@@ -147,9 +147,8 @@ export function GamesInProgress({
           <Resume type="button" key={row.id} data-testid={row.testId} onClick={row.onPress}>
             {row.icon ?? <Icon name="play" />}
             <span>
-              {row.label}
-              {row.detail && <small>{row.detail}</small>}
-              {row.score && <small>{row.score}</small>}
+              {row.label} {row.detail && <small>{row.detail} </small>}
+              {row.score && <small>{row.score} </small>}
             </span>
             {row.action ?? <strong>Resume</strong>}
           </Resume>

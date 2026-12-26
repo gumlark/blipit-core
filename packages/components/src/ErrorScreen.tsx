@@ -1,7 +1,9 @@
 import * as React from "react";
-import { useTheme } from "styled-components";
+import { ThemeContext } from "styled-components";
+import { theme as fallback } from "./theme.js";
 const BTN_STYLE: React.CSSProperties = {
   border: "none",
+  minHeight: 44,
   padding: "12px 24px",
   borderRadius: 8,
   cursor: "pointer",
@@ -30,7 +32,7 @@ export function ErrorScreen({
   onHardReload,
   onReset,
 }: ErrorProps) {
-  const theme = useTheme();
+  const theme = React.useContext(ThemeContext) ?? fallback;
   const LINK_STYLE: React.CSSProperties = {
     color: theme.colors.textLink,
   };

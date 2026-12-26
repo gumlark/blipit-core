@@ -7,6 +7,7 @@ export type IntroOptions = {
   due: () => boolean;
   remember: () => boolean;
   audio?: () => IntroSound;
+  renderer?: typeof createBigChew;
   variant?: "baseball" | "hockey";
 };
 import { IntroDialog, LEAVING_MS, Picture, SkipButton, SkipHint } from "./styles.js";
@@ -24,11 +25,11 @@ const play = (
   dialog: HTMLDialogElement,
   canvas: HTMLCanvasElement,
   onOver: () => void,
-  { audio, remember, variant }: IntroOptions,
+  { audio, remember, variant, renderer = createBigChew }: IntroOptions,
 ) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("no canvas to draw on");
-  const draw = createBigChew(context, variant);
+  const draw = renderer(context, variant);
   if (!dialog.open) dialog.showModal();
 
   const fit = () => {

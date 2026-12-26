@@ -31,14 +31,24 @@ const ModalShell: React.FunctionComponent<ModalShellProps> = ({
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const titleId = React.useId();
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog === null) return;
-    if (open) {
-      if (!dialog.open) dialog.showModal();
-    } else {
+    if (!dialog || !open) return;
+    const opener = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+    return () => {
       if (dialog.open) dialog.close();
-    }
+      // The host can remove inert and mount a replacement dialog in this commit.
+      queueMicrotask(() => {
+        if (
+          opener instanceof HTMLElement &&
+          opener.isConnected &&
+          document.activeElement === document.body &&
+          !opener.closest("[inert]")
+        )
+          opener.focus({ preventScroll: true });
+      });
+    };
   }, [open]);
 
   React.useEffect(() => {

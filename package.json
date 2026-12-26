@@ -11,25 +11,28 @@
     "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
-    "test": "npm run build && node --test test/*.test.js",
+    "test": "npm run build && node --test test/*.test.js && npm run test:units",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
     "test:browser": "node test/browser.js",
-    "test:install": "node test/install.js"
+    "test:install": "node test/install.js",
+    "test:units": "vitest run test/units --environment jsdom --maxWorkers=2"
   },
   "devDependencies": {
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "eslint": "^10.0.0",
-    "prettier": "^3.8.0",
-    "typescript": "~5.9.3",
-    "jsdom": "^27.4.0",
+    "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
-    "playwright": "1.61.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "axe-core": "^4.11.0",
     "esbuild": "^0.27.0",
-    "styled-components": "6.3.11"
+    "eslint": "^10.0.0",
+    "jsdom": "^27.4.0",
+    "playwright": "1.61.1",
+    "prettier": "^3.8.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "styled-components": "6.3.11",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }

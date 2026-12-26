@@ -8,3 +8,28 @@
 [data-game="dynasty"] { --blipit-accent: #5cdff9; --blipit-deep: #071629; }
 .blipit-action { min-height: var(--blipit-touch); background: var(--blipit-accent); color: var(--blipit-ink); }
 .blipit-action:focus-visible { outline: 3px solid var(--blipit-focus); outline-offset: 4px; }
+.blipit-brand { display: inline-flex; align-items: center; gap: .7rem; max-width: 100%; width: var(--blipit-logo-width, 18rem); }
+.blipit-crest { width: 19%; height: auto; }
+.blipit-stamp { flex: 1; display: block; min-width: 0; aspect-ratio: var(--blipit-logo-ratio, 2.5); position: relative; overflow: hidden; }
+.blipit-stamp img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: var(--blipit-logo-fit, contain); object-position: bottom left; }
+.blipit-card {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: end;
+  border-radius: var(--blipit-radius, 1.25rem); color: var(--blipit-cream); background: var(--blipit-deep, #122533);
+  border: 1px solid color-mix(in srgb, var(--blipit-accent, #fff) 26%, transparent);
+  font-family: var(--blipit-font, inherit); min-height: var(--blipit-card-height, 32rem);
+}
+.blipit-card picture { position: absolute; inset: 0 0 25%; z-index: -2; }
+.blipit-scene { width: 100%; height: 100%; object-fit: cover; object-position: var(--blipit-position,center); }
+.blipit-card::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, var(--blipit-deep) 27%, color-mix(in srgb,var(--blipit-deep) 85%,transparent) 40%,transparent 70%); }
+.blipit-copy { padding: var(--blipit-padding, clamp(1.25rem,3vw,2.25rem)); width: 100%; }
+.blipit-copy h2 { margin: 0; font: bold 1.5rem var(--blipit-display, sans-serif); line-height: 0; }
+.blipit-copy p { line-height: 1.5; margin: 1rem 0 1.5rem; color: #fff; }
+.blipit-card .blipit-action { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.375rem;
+  padding: .75rem 1.2rem; font-weight: 800; border-radius: .7rem; text-decoration: none; }
+.blipit-action svg { flex-shrink: 0; }
+.blipit-action::after { content: ""; position: absolute; inset: 0; }
+.blipit-card:hover .blipit-action { filter: brightness(1.08); }
+.blipit-card:focus-within { outline: 3px solid var(--blipit-focus); outline-offset: 4px; }
+@media (max-width: 560px) { .blipit-scene { object-position: var(--blipit-phone-position, var(--blipit-position,center)); } }
+@media (forced-colors: active) { .blipit-action { border: 2px solid LinkText; } .blipit-card { border-color: CanvasText; } }

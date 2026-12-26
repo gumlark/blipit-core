@@ -24,3 +24,14 @@ test("only the requested host, tab and protocol can deliver progress", () => {
   for (const url of ["http://blipit.net", portal + ".example", sports[1].url, "null"])
     assert.equal(transferPair(url), null);
 });
+import { themeTokens, renderSportCard } from "../index.js";
+test("a third sport changes its entire brand without changing the component", () => {
+  const sport = { id:"rally", sport:"Tennis", name:"Serve & Rally", url:"/rally/",
+    art:{ wordmark:"./title.svg", crest:"./ball.svg", phone:"./small.webp", scene:"./court.webp" },
+    tagline:"<Match point>", theme:{ accent:"#ee9988",font:"Inter, sans-serif",phonePosition:"25% center",logoRatio:"3 / 1" } };
+  const html = renderSportCard(sport);
+  for (const part of ["ball.svg","title.svg","court.webp","small.webp","Play Tennis","Serve &amp; Rally","--blipit-accent:#ee9988","--blipit-phone-position:25% center","&lt;Match point&gt;"])
+    assert.ok(html.includes(part), part);
+  assert.throws(() => themeTokens({accent:"red;background:orange"}));
+  assert.throws(() => renderSportCard({...sport,url:"javascript:bad()"}));
+});

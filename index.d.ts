@@ -16,3 +16,13 @@ export function matchesTransfer(event: MessageEvent, peer: Window | null, expect
 export const maxBackupBytes: number;
 export function encodeBackup(game: string, data: object): Promise<string>;
 export function decodeBackup(file: string, game: string): Promise<{created: string; data: unknown}>;
+export type SportTheme = Partial<Record<"accent" | "deep" | "ink" | "cream" | "focus" | "font" | "display" | "radius" | "position" | "phonePosition" | "logoWidth" | "logoRatio" | "logoFit", string>>;
+export interface BrandedSport extends Sport {
+  theme?: SportTheme;
+  art: { crest?: string; wordmark: string; scene: string; phone?: string };
+  tagline: string;
+  action?: string;
+}
+export function themeTokens(theme: SportTheme): Record<string, string>;
+export function renderBrand(config: BrandedSport): string;
+export function renderSportCard(config: BrandedSport): string;

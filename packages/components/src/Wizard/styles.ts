@@ -57,6 +57,7 @@ export const WizardDialog = styled(ModalShell)<{ $wide: boolean }>`
 
 export const Progress = styled.ol`
   display: flex;
+  flex-wrap: wrap;
   list-style: none;
   gap: ${({ theme }) => theme.spacing.xs};
   margin: 0 0 ${({ theme }) => theme.spacing.lg};
@@ -70,7 +71,10 @@ export const Progress = styled.ol`
   li {
     display: grid;
     place-items: center;
-    flex: 1 0 auto;
+    flex: 1 1 auto;
+    min-width: min(44px, 100%);
+    max-width: 100%;
+    overflow-wrap: anywhere;
     min-height: ${({ theme }) => theme.sizes.btnLg};
     border-bottom: 3px solid ${({ theme }) => theme.colors.borderCard};
   }

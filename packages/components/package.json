@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-components",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Shared BlipIt brand, game navigation, footer, sport card and theming for static and React apps",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
@@ -19,6 +19,10 @@
     "./react": {
       "types": "./react.d.ts",
       "default": "./react.js"
+    },
+    "./boards": {
+      "types": "./dist/boards/index.d.ts",
+      "default": "./dist/boards/index.js"
     },
     "./game": {
       "types": "./dist/index.d.ts",

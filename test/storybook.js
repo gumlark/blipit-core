@@ -28,7 +28,7 @@ try {
   assert.ok(res.ok());
   const entries = Object.values((await res.json()).entries);
   const stories = entries.filter((entry) => entry.type === "story");
-  assert.ok(stories.length >= 24);
+  assert.ok(stories.length >= 25);
   await page.goto(base + "?path=/story/start-here--guide");
   await page
     .frameLocator("#storybook-preview-iframe")
@@ -68,6 +68,19 @@ try {
         console.log(id, width, overflow, JSON.stringify(issues));
         results.push(id);
       }
+    }
+    if (id === "design-boards--catalog") {
+      const boards = page.locator("canvas[role=img]");
+      assert.equal(await boards.count(), 19);
+      assert.ok(
+        await boards.evaluateAll((elements) =>
+          elements.every((c) => {
+            const pixels = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+            const colors = new Set(new Uint32Array(pixels.buffer));
+            return colors.size > 2 && !colors.has(0);
+          }),
+        ),
+      );
     }
     if (id === "game-reading-and-editing--help") {
       const search = page.getByRole("searchbox", { name: "Search help" });

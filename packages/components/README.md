@@ -27,3 +27,7 @@ The /react entry remains available for lightweight clients without styled-compon
 Import `@gumlark/blipit-components/help.css` with `HelpReader` from the game entry. Use stable topic IDs, real hrefs and a decorative React node for the icon. Each topic has a category, description and sections with stable IDs, titles and content. Supply searchText for rich content. The reader groups matches and moves focus to the new heading. All topics is a link and calls onNavigate(null). Back calls onBack. Keep query and onQueryChange in the router when leaving for Contact or Credits. In a game window set embedded to keep section links local. The Legends Astro site uses the same stylesheet with its static articles and offline search.
 
 Use `useLookControls` and `LookControls` from the game entry. Spread surfaceProps onto a dedicated preview. Render the actual camera using turn in radians, zoom as a multiplier and focus as the framing preset. Set onReset to clear custom framing. Keep save state independent of camera movement. Provide a fallback without gestures when WebGL is unavailable. See the [interactive examples](https://gumlark.github.io/blipit-core/?path=/story/game-reading-and-editing--preview).
+
+## Stadium and arena graphics
+
+Use [the offline board catalog](https://github.com/gumlark/blipit-core/blob/main/docs/boards.md) from `@gumlark/blipit-components/boards` for Gumlark, Verticopolis, available space and fictional sponsor artwork. See [all 19 variants](https://gumlark.github.io/blipit-core/?path=/story/design-boards--catalog).

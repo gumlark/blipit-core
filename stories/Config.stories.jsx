@@ -22,7 +22,7 @@ export const Presets = {
     >
       <pre className="snippet">
         npm install -D
-        https://github.com/gumlark/blipit-core/releases/download/v0.6.0/gumlark-blipit-config-0.6.0.tgz
+        https://github.com/gumlark/blipit-core/releases/download/v0.6.1/gumlark-blipit-config-0.6.1.tgz
       </pre>
       <strong>
         {

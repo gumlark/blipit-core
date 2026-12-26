@@ -216,6 +216,10 @@ export const Progress = styled.small`
 `;
 
 export const Footer = styled.footer`
+  :is(a, button) {
+    min-width: 44px;
+    min-height: max(44px, ${({ theme }) => theme.sizes.btnLg});
+  }
   display: flex;
   align-items: center;
   justify-content: space-between;

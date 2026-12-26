@@ -1,3 +1,4 @@
+import { checkGame } from "./game-browser.js";
 /* global document */
 import { build } from "esbuild";
 import { chromium } from "playwright";
@@ -103,6 +104,7 @@ try {
   await button("Binoculars").click();
   assert.equal(await page.getByTestId("binoculars").count(), 0);
   assert.deepEqual(errors, []);
+  await checkGame(chrome);
 } finally {
   await chrome.close();
 }

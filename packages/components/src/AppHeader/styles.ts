@@ -102,7 +102,8 @@ export const More = styled(Control)`
 `;
 
 export const Brand = styled.a`
-  min-width: 0;
+  color: ${({ theme }) => theme.colors.brandCream};
+  min-width: 44px;
   min-height: ${({ theme }) => theme.sizes.btnLg};
   display: flex;
   align-items: center;

@@ -1,0 +1,10 @@
+:root {
+  --blipit-cream: #ffedc8;
+  --blipit-focus: #fff3ce;
+  --blipit-touch: 44px;
+  --blipit-ink: #071821;
+}
+[data-game="legends"] { --blipit-accent: #ffd477; --blipit-deep: #08221f; }
+[data-game="dynasty"] { --blipit-accent: #5cdff9; --blipit-deep: #071629; }
+.blipit-action { min-height: var(--blipit-touch); background: var(--blipit-accent); color: var(--blipit-ink); }
+.blipit-action:focus-visible { outline: 3px solid var(--blipit-focus); outline-offset: 4px; }

@@ -123,7 +123,7 @@ export const Navigation = {
         </div>
         <output className="outcome">Current section · {route}</output>
         <StudioFooter
-          version="0.7.0"
+          version="0.7.1"
           news={action("Changes")}
           credits={action("Credits")}
           contact={action("Contact")}
@@ -238,7 +238,7 @@ export const Updates = {
         ) : (
           <UpdateBanner
             news={{
-              version: "0.7.0",
+              version: "0.7.1",
               lines: ["Wizard steps wrap at large text sizes."],
               hasMore: false,
             }}

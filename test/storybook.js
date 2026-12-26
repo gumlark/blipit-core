@@ -154,6 +154,28 @@ try {
       assert.equal(await page.getByRole("radio", { name: "Gold" }).isChecked(), true);
       await page.getByRole("button", { name: /Next player/ }).tap();
       await page.getByText("Avery").waitFor();
+      await page.setViewportSize({ width: 320, height: 680 });
+      // The host can enlarge field text while leaving other chrome untouched.
+      await page.addStyleTag({
+        content:
+          ".sample, .sample :is(input,label,span,output,button) {font-size:28px !important;}",
+      });
+      const panel = page.getByRole("tabpanel");
+      const fits = async () =>
+        assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await fits();
+      const lines = (text) =>
+        panel.getByText(text, { exact: true }).evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getClientRects().length;
+        });
+      assert.equal(await lines("Sleeves"), 1);
+      const plus = await panel.getByText("+", { exact: true }).boundingBox();
+      assert.equal(plus.height, plus.width);
+      await info.tap();
+      await fits();
+      assert.equal(await lines("181 cm"), 1);
     }
     if (id === "leagues-setup--routed-wizard") {
       await page.setViewportSize({ width: 320, height: 680 });

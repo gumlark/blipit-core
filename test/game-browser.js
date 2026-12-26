@@ -39,6 +39,15 @@ export async function checkGame(chrome) {
         assert.deepEqual(errors, []);
         if (touch) {
           await scan(width, "game");
+          await button("1. A").focus();
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("ArrowRight");
+          await focus(button("3. A"));
+          await page.keyboard.press("ArrowRight");
+          await focus(button("3. A"));
+          await page.keyboard.press("ArrowLeft");
+          await page.keyboard.press("ArrowLeft");
+          await focus(button("1. A"));
           assert.ok(
             await page
               .locator("footer a,footer button")

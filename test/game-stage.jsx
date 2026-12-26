@@ -5,6 +5,7 @@ import {
   StudioFooter,
   NavigationHeader,
   ModalShell,
+  Order,
   Steps,
   TouchTooltip,
   Icon,
@@ -12,6 +13,7 @@ import {
 import { BroadcastPanel } from "@gumlark/blipit-tv";
 
 function Game() {
+  const [lineup, setLineup] = useState(["A", "B", "C"]);
   const [route, go] = useState("Home");
   const [step, select] = useState(1);
   const [modal, show] = useState(false);
@@ -40,6 +42,17 @@ function Game() {
       />
       <main>
         <h1>{route}</h1>
+        <Order
+          items={lineup}
+          label={(v) => v}
+          move={(a, b) =>
+            setLineup((items) => {
+              const next = items.slice();
+              [next[a], next[b]] = [next[b], next[a]];
+              return next;
+            })
+          }
+        />
         <Steps
           label="League"
           steps={["Teams", "Rules", "Play"]}

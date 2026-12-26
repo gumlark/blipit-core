@@ -167,33 +167,53 @@ export function Order<T>({
   move: (a: number, b: number) => void;
 }) {
   const [picked, set] = React.useState(-1);
+  const buttons = React.useRef<HTMLDivElement>(null);
+  const [destination, focus] = React.useState(-1);
+  const dragging = React.useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    if (destination === -1) return;
+    buttons.current?.querySelectorAll("button")[destination]?.focus();
+    focus(-1);
+  }, [destination]);
   return (
-    <ButtonGroup className="row">
+    <ButtonGroup ref={buttons} className="row">
       {items.map((item, i) => (
         <button
           type="button"
           key={i}
           draggable
-          onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))}
+          onDragStart={(e) => {
+            dragging.current = i;
+            e.dataTransfer.setData("text/plain", String(i));
+          }}
+          onDragEnd={() => {
+            dragging.current = null;
+          }}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            const text = e.dataTransfer.getData("text/plain");
-            if (/^\d+$/.test(text) && Number(text) < items.length) move(Number(text), i);
+            const source = dragging.current;
+            dragging.current = null;
+            if (source === null || source >= items.length) return;
+            if (source !== i) move(source, i);
             set(-1);
           }}
           aria-pressed={picked === i}
           onClick={() => {
             if (picked === -1) set(i);
             else {
-              move(picked, i);
+              if (picked !== i && picked < items.length) move(picked, i);
               set(-1);
             }
           }}
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight" || e.key === "ArrowLeft") e.preventDefault();
-            if (e.key === "ArrowRight" && i + 1 < items.length) move(i, i + 1);
-            if (e.key === "ArrowLeft" && i) move(i, i - 1);
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const next = i + (e.key === "ArrowRight" ? 1 : -1);
+            if (next < 0 || next >= items.length) return;
+            set(-1);
+            move(i, next);
+            focus(next);
           }}
         >
           {i + 1}. {label(item)}

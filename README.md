@@ -7,12 +7,14 @@ A workspace for BlipIt libraries, including a dependency-free ES module for Guml
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.8.0/gumlark-blipit-core-0.8.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.9.0/gumlark-blipit-core-0.9.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
 
 ## Binary saves
+
+Use [@gumlark/blipit-physics](packages/physics) for optional Rapier contact queries. The package loads the engine only on request. Keep it out of the chooser and game shells. See the [measurements and limits](docs/physics.md).
 
 Use [@gumlark/blipit-saves](packages/saves) for .blipit files. Each game reads a known game ID, export kind and schema version. Check the stamp, validate the decoded payload locally and confirm the effects with the player. Never infer the import destination from a filename.
 
@@ -24,7 +26,7 @@ The original window opens the paired /recover page on a user gesture. A receiver
 
 ## Releases
 
-Bump all five package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
+Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
 
 Licensed under GPL-3.0-only. See LICENSE.
 
@@ -47,14 +49,14 @@ Include the exported theme.css once. Use renderBrand for the same crest and name
 
 ## Packages
 
-Each [release](https://github.com/gumlark/blipit-core/releases) contains five public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
+Each [release](https://github.com/gumlark/blipit-core/releases) contains six public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
 
 - [@gumlark/blipit-core](packages/core) contains the sport directory and portable progress. Use the /progress entry for games that want only the data APIs. Version 0.3 static UI imports still work through a compatibility build.
 - [@gumlark/blipit-components](packages/components) contains the React header, footer and brand, static sport card and theme tokens. It includes the [BlipIt mustache](packages/components/brand/mustache.svg), [wordmark](packages/components/brand/wordmark.svg) and [favicon](packages/components/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
-Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. The workflow publishes the five checked archives together.
+Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. The workflow publishes the six checked archives together.
 
 CI also installs each tarball in a temporary project and runs Chromium UI tests. For the same checks locally, run `npm run test:install`, `npx playwright install chromium` and `npm run test:browser` after `npm run check`. The private workspace root is never packaged.
 

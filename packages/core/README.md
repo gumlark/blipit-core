@@ -5,7 +5,7 @@ A dependency-free ES module for Gumlark games and the sport selector. Contributi
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.8.0/gumlark-blipit-core-0.8.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.9.0/gumlark-blipit-core-0.9.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
@@ -18,7 +18,7 @@ The original window opens the paired /recover page on a user gesture. A receiver
 
 ## Releases
 
-Bump all five package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
+Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
 
 Licensed under GPL-3.0-only. See LICENSE.
 

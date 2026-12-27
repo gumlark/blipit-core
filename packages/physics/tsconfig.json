@@ -1,0 +1,10 @@
+{
+  "extends": "@gumlark/blipit-config/tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "types": []
+  },
+  "files": ["index.js"]
+}

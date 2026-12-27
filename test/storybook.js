@@ -28,7 +28,7 @@ try {
   assert.ok(res.ok());
   const entries = Object.values((await res.json()).entries);
   const stories = entries.filter((entry) => entry.type === "story");
-  assert.ok(stories.length >= 27);
+  assert.ok(stories.length >= 28);
   await page.goto(base + "?path=/story/start-here--guide");
   await page
     .frameLocator("#storybook-preview-iframe")
@@ -129,6 +129,14 @@ try {
       await confirm.tap();
       await page.getByText(/Sample confirmed/).waitFor();
       await file.delete();
+    }
+    if (id === "core-analytics--local-events") {
+      const demo = page.getByRole("button", { name: "Try baseball link" });
+      await demo.press("Enter");
+      await page.getByText("Events counted: 0").waitFor();
+      await page.getByRole("button", { name: "Count locally" }).press("Space");
+      await demo.tap();
+      await page.getByText("Events counted: 1").waitFor();
     }
     if (id === "core-progress--backup") {
       await page.getByText("Verify sample").tap();

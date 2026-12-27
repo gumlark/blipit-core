@@ -22,3 +22,20 @@ new Blob([file]);
 await decodeFile(file, stamp);
 // @ts-expect-error The caller must specify the allowed kind.
 await decodeFile(file, { game: "legends", schemaVersion: 1 });
+
+import { createAnalytics } from "@gumlark/blipit-core/analytics";
+const track = createAnalytics({
+  app: "root",
+  enabled: () => true,
+  send(event) {
+    if (event.name === "link_clicked") void event.details.link;
+  },
+});
+track("link_clicked", { link: "dynasty" });
+// @ts-expect-error No sport activity on the directory.
+track("team_saved", { how: "edit" });
+// @ts-expect-error User-supplied addresses cannot be destinations.
+track("link_clicked", { link: "https://example.com" });
+// @ts-expect-error No names or seeds.
+track("screen_viewed", { screen: "home", seed: "private" });
+createAnalytics({ app: "legends" })("league_finished", { teams: 16, games: 162 });

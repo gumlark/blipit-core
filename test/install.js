@@ -63,6 +63,10 @@ try {
  const expected={game:"legends",kind:"progress",schemaVersion:1};
  const input=await encodeFile({...expected,data:{value:3}});
  if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
+ import {createAnalytics} from "@gumlark/blipit-core/analytics";
+ let counted=0;
+ createAnalytics({app:"root",enabled:()=>true,send:()=>{counted++}})("link_clicked",{link:"legends"});
+ if(counted!==1) throw Error("shared analytics export");
  import {sports} from "@gumlark/blipit-core/progress";
  import {AppHeader,StudioFooter,ScheduleDays,GameThemeProvider} from "@gumlark/blipit-components/game";
  import {createBigChew} from "@gumlark/blipit-components/intro";

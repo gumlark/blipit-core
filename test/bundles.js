@@ -53,6 +53,7 @@ export async function verifyBundles(cwd) {
       /TeamEditor|BackupPanel|HelpReader|StudioIntro/,
     ],
     ["tv", "useFullscreen", /useFullscreen/, /TransportBar|ReplayBar|Viewing/],
+    ["core/analytics", "createAnalytics", /analytics\.js/, /progress|react|components|saves/],
     ["core", "sports", /progress\.js/, /dist\/index/],
     ["config/prettier", "default", /prettier\.js/, /eslint|typescript/],
     ["saves", "extension", /saves\/index/, /components|config|progress/],

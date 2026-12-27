@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-core",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "BlipIt sport directory, portable backup envelopes and browser handoff",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
@@ -19,6 +19,10 @@
     "./progress": {
       "types": "./progress.d.ts",
       "default": "./progress.js"
+    },
+    "./analytics": {
+      "types": "./analytics.d.ts",
+      "default": "./analytics.js"
     }
   },
   "files": [
@@ -28,7 +32,9 @@
     "progress.js",
     "progress.d.ts",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "analytics.js",
+    "analytics.d.ts"
   ],
   "engines": {
     "node": ">=22"

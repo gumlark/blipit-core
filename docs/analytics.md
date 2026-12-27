@@ -1,0 +1,38 @@
+# Shared analytics
+
+Use `@gumlark/blipit-core/analytics` in a game, the sport directory or a plain browser module. The event hook runs without React. It reads no cookies, storage, browser globals, location or identifiers. It cannot activate a provider. The sender and current eligibility decision belong to the host.
+
+```ts
+import { createAnalytics } from "@gumlark/blipit-core/analytics";
+
+const track = createAnalytics({
+  app: "legends",
+  enabled: () => canCountThisVisit(),
+  send: ({ name, details }) => report(name, details),
+});
+
+track("league_started", { teams: 16, games: 162, managed: "yes", how: "generated" });
+```
+
+## Events
+
+| Event           | Fields                                                                                                        | When to count                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| screen_viewed   | screen from the fixed screen list in analytics.d.ts                                                           | A visible screen opens. A provider can map this to its existing page count.   |
+| link_clicked    | link is legends, dynasty or gumlark                                                                           | A visitor activates an approved destination.                                  |
+| game_started    | manager is on or off, view is classic, broadcast or radio, engine is classic or new                           | A player starts a new game. Exclude restored games and background simulation. |
+| game_finished   | The same fields plus continued as yes or no                                                                   | A live game first reaches its final state.                                    |
+| league_started  | teams from 1 to 256, games per team from 1 to 1000, managed as yes or no and how as generated, picked or next | Season creation succeeds.                                                     |
+| league_finished | teams and games                                                                                               | The final season write succeeds.                                              |
+| team_saved      | how is new, edit or import                                                                                    | The change is stored.                                                         |
+
+The directory uses app `root` and can only report its home screen or a link. The games use `legends` and `dynasty`. Unknown keys, extra fields, non-integer counts, accessors and arbitrary strings drop the entire event. Keep simulations, account or visitor IDs, names, URLs, team details, progress, seeds, typed text and exception messages outside the hook.
+
+## Environment and privacy
+
+1. Keep the directory and Dynasty off without an approved provider. Keep Legends' existing production and staging policies. Adding a DNS alias never opts a site in.
+2. Check the exact host and build, user choices, GPC, Do Not Track and connectivity at dispatch. Disable bots, previews and tests by default. Explicit test traffic must stay isolated. Recheck the same policy before sending any local queue. Drop entries on denial or failure.
+3. Keep the existing recording answer separate from anonymous counts. Never transfer consent, session identity or progress between sites.
+4. Use one dispatch path per action. Test with an in-memory sender. A provider failure must leave navigation and gameplay intact.
+
+Open the Core analytics example in Storybook to try the event hook locally. The sample only updates a status message.

@@ -51,3 +51,11 @@ The independent Rapier wall check compared 240 steps for two speeds, two rates a
 - Record first contact time, normal and point, validate the witness against the actual rotating geometry and measure the effect on exit speed and direction. Recheck misses as well as hits.
 - Compare [pinned deterministic inputs](https://rapier.rs/docs/user_guides/javascript/determinism/) and save/reopen results on actual phones, offline workers and headless simulations. Budget cold start, memory, battery and sustained game speed. Keep experiments on a lazy import with a tested failure path.
 - Keep rules, identity, strategies and historical saves in each game. If a library qualifies, a separate optional package can own the pinned dependency, initialization and tested contact queries. Do not ship a second copy of the WASM or load it for the directory.
+
+## Game adoption
+
+Baseball goes first. A game that opts into this adapter must have the engine ready before it simulates a pitch. Do not select a result according to download speed or swap engines mid-play. On a failed load keep the save intact and make the existing game available. Hockey keeps its own implement, ice, board, arena and equipment models.
+
+Recorded results and saved game state stay intact. On a new engine revision, future plays may change in both new and resumed games. Replaying the same inputs within one revision must still be deterministic. The sports own measured mass, inertia, contact response, release conditions and aerodynamics. A Rapier query alone supplies none of the grip, strategy or air model.
+
+The 120 Hz eight-subdivision outlier occurred at 49 m/s, 46 cm depth and zero vertical offset. On even phases the first reported contact was at the axis crossing, about 1 ms after first touch. Always check timing as well as classification.

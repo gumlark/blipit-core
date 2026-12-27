@@ -8,10 +8,10 @@
   ],
   "scripts": {
     "build": "node scripts/compat.mjs && tsc -p packages/tv && tsc -p packages/components",
-    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components",
+    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components && tsc --noEmit -p packages/physics",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
-    "test": "npm run build && node --test test/*.test.js && npm run test:units",
+    "test": "npm run build && node --test test/*.test.js packages/physics/physics.test.js && npm run test:units",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
     "test:browser": "node test/browser.js && npm run build-storybook && npm run test:guide",
     "test:install": "node test/install.js",

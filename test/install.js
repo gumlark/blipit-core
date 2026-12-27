@@ -37,6 +37,7 @@ try {
     "@gumlark/blipit-components",
     "@gumlark/blipit-config",
     "@gumlark/blipit-core",
+    "@gumlark/blipit-physics",
     "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
   ]);
@@ -59,6 +60,9 @@ try {
       "--input-type=module",
       "-e",
       `
+ import {loadPhysics} from "@gumlark/blipit-physics";
+ const port=await loadPhysics();
+ if(typeof port.sweepSphereCapsule!=="function")throw Error("missing Rapier adapter");
  import {encodeFile,decodeFile} from "@gumlark/blipit-saves";
  const expected={game:"legends",kind:"progress",schemaVersion:1};
  const input=await encodeFile({...expected,data:{value:3}});
@@ -95,7 +99,7 @@ try {
       });
     writeFileSync(join(dest, "SHA256SUMS"), sums.join("\n") + "\n");
   }
-  console.log("Installed all five tarballs in an empty project");
+  console.log("Installed all six tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

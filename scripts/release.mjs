@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const names = ["components", "config", "core", "saves", "tv"];
+const names = ["components", "config", "core", "physics", "saves", "tv"];
 const version = process.env.VERSION;
 assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 const dirs = readdirSync("packages", { withFileTypes: true })

@@ -4,9 +4,9 @@ Proposed rollout only. Keep the existing GitHub Release tarballs available for a
 
 ## First release
 
-1. Confirm that Gumlark controls the npm scope and has publish access to `@gumlark/blipit-core`, `@gumlark/blipit-components`, `@gumlark/blipit-tv`, `@gumlark/blipit-saves` and `@gumlark/blipit-config`. Check each name and version on the public registry. Get owner approval before staging. [npm creates a public placeholder for a new name](https://docs.npmjs.com/staged-publishing/).
+1. Confirm that Gumlark controls the npm scope and has publish access to `@gumlark/blipit-core`, `@gumlark/blipit-components`, `@gumlark/blipit-tv`, `@gumlark/blipit-saves`, `@gumlark/blipit-physics` and `@gumlark/blipit-config`. Check each name and version on the public registry. Get owner approval before staging. [npm creates a public placeholder for a new name](https://docs.npmjs.com/staged-publishing/).
 2. Use one reviewed release commit, matching workspace versions, lockfile and Git tag. Follow [semantic versioning](https://docs.npmjs.com/about-semantic-versioning/). While on 0.x, document incompatible changes in a new minor release. Preserve existing imports and record peer requirements.
-3. Run the checks below on Node 24 with a pinned npm CLI supporting staging (11.15.0 or newer). Inspect the five archives for GPL licenses, declarations, runtime files, styles and artwork. Exclude secrets, player data and test output. Record integrity values and attach those same archives to the GitHub Release.
+3. Run the checks below on Node 24 with a pinned npm CLI supporting staging (11.15.0 or newer). Inspect the six archives for GPL licenses, declarations, runtime files, styles and artwork. Exclude secrets, player data and test output. Record integrity values and attach those same archives to the GitHub Release.
 
 ```sh
 npm ci --ignore-scripts
@@ -28,5 +28,5 @@ Configure [trusted publishing](https://docs.npmjs.com/trusted-publishers/) separ
 ## Adoption and recovery
 
 - Compare each registry version’s `dist.integrity` with the release archive. Test fresh, unauthenticated npm and Yarn installs, including the React-free selector and both games with their peers. Respect the games’ package age gates.
-- After all five pass, a maintainer promotes the approved versions using [`npm dist-tag add <name>@<version> latest`](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). Replace tarball URLs with exact versions and commit lockfiles in separate Legends, Dynasty and selector PRs. Run each project’s build, accessibility and browser checks. Keep the selector on preview.
+- After all six pass, a maintainer promotes the approved versions using [`npm dist-tag add <name>@<version> latest`](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). Replace tarball URLs with exact versions and commit lockfiles in separate Legends, Dynasty and selector PRs. Run each project’s build, accessibility and browser checks. Keep the selector on preview.
 - On failure revert consumer manifests and lockfiles together. Restore the previous good tag if available, [deprecate affected versions](https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions/) and ship a fix under a [new version](https://docs.npmjs.com/cli/v11/commands/npm-publish/). Tag changes alone leave pinned installs unchanged.

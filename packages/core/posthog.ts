@@ -111,10 +111,14 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
       disable_capture_url_hashes: true,
       get_current_url: page,
       remote_config_refresh_interval_ms: 0,
+      // Hosts supply coarse referrers. Never persist campaigns or share consent across subdomains.
       save_referrer: false,
       save_campaign_params: false,
       cross_subdomain_cookie: false,
+      // The host drains its own eligibility-checked queue. Avoid another delayed batch.
       request_batching: false,
+      // Accept only deliberate app events. DOM activity, raw exceptions, click locations
+      // and frustration signals would bypass the host's redaction and event policy.
       autocapture: false,
       capture_exceptions: false,
       capture_heatmaps: false,
@@ -125,6 +129,7 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
       capture_pageleave: false,
       capture_performance: {
         web_vitals: true,
+        // Keep the measurements. Omit element attribution and replay resource timings.
         web_vitals_attribution: false,
         network_timing: false,
       },
@@ -190,7 +195,9 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
 
   let requested = 0;
   const stopRecording = (): void => {
+    // Cancel even an import which has not yet started the SDK.
     requested++;
+    if (!recordingRequested) return;
     recordingRequested = false;
     if (!owner || !posthog.__loaded) return;
     posthog.stopSessionRecording();
@@ -222,10 +229,13 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
     const forget = report.onForget;
     let restoredPath: string | undefined;
     report.onForget = () => {
-      forget?.();
-      if (recordingRequested) stopRecording();
       clearViews();
       restoredPath = undefined;
+      try {
+        stopRecording();
+      } finally {
+        forget?.();
+      }
     };
     const leave = () => {
       const view = currentView;

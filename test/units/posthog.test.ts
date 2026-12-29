@@ -139,3 +139,17 @@ it("rechecks permission after loading replay and never starts a second client", 
   permitted.mockReturnValue(true);
   expect(filter(shot)).toBeNull();
 });
+
+it("forgets pending recorder imports even when permission returns before they resolve", async () => {
+  const { source, client, allowed, permitted } = fixture();
+  allowed.mockReturnValue(true);
+  const pending = client.startRecording(source);
+  permitted.mockReturnValue(false);
+  source.onForget?.();
+  permitted.mockReturnValue(true);
+  expect(await pending).toBe(false);
+  expect(sdk.init).not.toHaveBeenCalled();
+  expect(sdk.startSessionRecording).not.toHaveBeenCalled();
+  expect(await client.startRecording(source)).toBe(true);
+  expect(sdk.init).toHaveBeenCalledTimes(1);
+});

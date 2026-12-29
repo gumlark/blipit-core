@@ -67,6 +67,7 @@ try {
  const expected={game:"legends",kind:"progress",schemaVersion:1};
  const input=await encodeFile({...expected,data:{value:3}});
  if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
+ if(!import.meta.resolve("@gumlark/blipit-core/posthog").endsWith("/dist/posthog.js")) throw Error("missing PostHog entry");
  import {createAnalytics} from "@gumlark/blipit-core/analytics";
  let counted=0;
  createAnalytics({app:"root",enabled:()=>true,send:()=>{counted++}})("link_clicked",{link:"legends"});

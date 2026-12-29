@@ -7,7 +7,7 @@ A workspace for BlipIt libraries, including a dependency-free ES module for Guml
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.9.0/gumlark-blipit-core-0.9.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.10.0/gumlark-blipit-core-0.10.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
@@ -17,6 +17,8 @@ Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in
 Use [@gumlark/blipit-physics](packages/physics) for optional Rapier contact queries. The package loads the engine only on request. Keep it out of the chooser and game shells. See the [measurements and limits](docs/physics.md).
 
 Use [@gumlark/blipit-saves](packages/saves) for .blipit files. Each game reads a known game ID, export kind and schema version. Check the stamp, validate the decoded payload locally and confirm the effects with the player. Never infer the import destination from a filename.
+
+The optional `@gumlark/blipit-core/posthog` browser entry uses a separately installed `posthog-js` SDK. The [analytics guide](https://github.com/gumlark/blipit-core/blob/main/docs/analytics.md) covers the host policy and consent boundary.
 
 ## Portable progress
 

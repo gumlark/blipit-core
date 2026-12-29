@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-components",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Shared BlipIt brand, game navigation, footer, sport card and theming for static and React apps",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",

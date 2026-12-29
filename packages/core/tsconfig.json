@@ -1,0 +1,9 @@
+{
+  "extends": "../config/browser.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "declaration": true,
+    "types": []
+  },
+  "include": ["posthog.ts"]
+}

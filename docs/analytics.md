@@ -36,3 +36,22 @@ The directory uses app `root` and can only report its home screen or a link. The
 4. Use one dispatch path per action. Test with an in-memory sender. A provider failure must leave navigation and gameplay intact.
 
 Open the Core analytics example in Storybook to try the event hook locally. The sample only updates a status message.
+
+## Optional PostHog client
+
+Only approved sites should install `posthog-js` alongside Core and import `@gumlark/blipit-core/posthog` in a browser. The root package and `/analytics` remain usable without the SDK. This entry requires a bundler and a host implementation of `VisitSource`. Use one client per document.
+
+```ts
+import { createPostHogClient, type VisitSource } from "@gumlark/blipit-core/posthog";
+
+export function connectVisits(source: VisitSource, publicPage: () => string) {
+  const client = createPostHogClient({ page: publicPage });
+  client.connect(source);
+}
+```
+
+The host provides a public project key, the approved proxy, anonymous tab and session IDs, an event subscription and a live permission check. The host owns route templates and validation of **all** submitted fields. Use only sanitized URL and event properties. Never pass the raw location, referrer, typed content or a saved identifier. The client discards SDK enrichment outside a short list of metadata and numeric measurements. It pairs exits with permitted pageviews and asks the source for a fresh view after a page restore. The source should call `onForget` on opt-out and `onTabRollover` on tab expiry.
+
+Automatic clicks, form events, heatmaps and dead clicks are off. A host can send sanitized errors explicitly. The client counts pageviews from the router, pairs exits and keeps numeric performance metrics. It omits element attribution and network timing because those can describe on-screen content and resources. The host checks eligibility as it drains its own queue, so the SDK does not add a second batch delay.
+
+Replay stays off unless a host provides its own `replay.allowed`, `maskText` and `maskAttribute` policy and explicitly calls `await client.startRecording(source)`. Call `client.stopRecording()` immediately on withdrawal. Tests cannot record. Keep replay permission independent from anonymous counts. No other entry point imports the recorder.

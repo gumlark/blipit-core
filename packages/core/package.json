@@ -50,7 +50,7 @@
     "**/*.css"
   ],
   "peerDependencies": {
-    "posthog-js": "^1.467.6"
+    "posthog-js": "1.467.6"
   },
   "peerDependenciesMeta": {
     "posthog-js": {

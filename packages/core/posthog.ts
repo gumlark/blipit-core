@@ -182,6 +182,10 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
         captureJsonLd: false,
       },
     });
+    // SDK 1.467.6 retries a previously approved payload without another before_send.
+    // Use its single-attempt dispatch path before handing it any host events. Clearing
+    // the queue on forget would miss failures still in flight, and unload sends them.
+    posthog._retryQueue = undefined;
     report.onTabRollover = (next) => {
       clearViews();
       if (!posthog.__loaded || !recordingRequested || !canRecord(report)) return;

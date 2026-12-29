@@ -5,7 +5,7 @@ A dependency-free ES module for Gumlark games and the sport selector. Contributi
 Install from the public release without a GitHub login or registry token.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.10.0/gumlark-blipit-core-0.10.0.tgz
+npm install https://github.com/gumlark/blipit-core/releases/download/v0.11.0/gumlark-blipit-core-0.11.0.tgz
 ```
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.

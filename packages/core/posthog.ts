@@ -1,4 +1,7 @@
 import "posthog-js/dist/web-vitals";
+import "posthog-js/dist/web-vitals-with-attribution";
+import "posthog-js/dist/dead-clicks-autocapture";
+import { approvedSignals, type Diagnostics } from "./posthog-signals.js";
 import { AnalyticsExtensions, SessionReplayExtensions } from "posthog-js/dist/extension-bundles";
 import posthog from "posthog-js/dist/module.slim.no-external";
 
@@ -25,6 +28,8 @@ export interface VisitSource {
 export interface ClientPolicy<T extends VisitSource> {
   /** Return a public URL built from a route template. */
   page(): string;
+  /** Opt in only with a list of public names. */
+  diagnostics?: Diagnostics;
   /** Omit this object entirely for sites without replay. */
   replay?: {
     allowed(source: T): boolean;
@@ -54,18 +59,13 @@ const pageProperties = (event: string, properties: Record<string, unknown>, sour
   };
 };
 
-const vitals = (properties: Record<string, unknown>) => {
-  const values: Record<string, number> = {};
-  for (const metric of ["FCP", "LCP", "CLS", "INP"]) {
-    const key = `$web_vitals_${metric}_value`;
-    const value = properties[key];
-    if (typeof value === "number" && Number.isFinite(value) && value >= 0) values[key] = value;
-  }
-  return Object.keys(values).length ? values : null;
-};
-
 /** Create once per document. The SDK initializes on the first permitted event or explicit replay request. */
-export function createPostHogClient<T extends VisitSource>({ page, replay }: ClientPolicy<T>) {
+export function createPostHogClient<T extends VisitSource>({
+  page,
+  replay,
+  diagnostics,
+}: ClientPolicy<T>) {
+  const signals = approvedSignals(diagnostics);
   let owner: T | undefined;
   let attached: T | undefined;
   const permitted = (source: T) => source.canSend() === true;
@@ -78,7 +78,9 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
   let firstView: VisitEvent | undefined;
   let currentView: VisitEvent | undefined;
 
+  const discardClicks = () => posthog.deadClicksAutocapture?.discardPending();
   const clearViews = () => {
+    discardClicks();
     firstView = currentView = undefined;
   };
 
@@ -98,6 +100,7 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
 
     clearViews();
     owner = report;
+    const clicks = !report.isTest && signals.clicks;
     posthog.init(report.project.token, {
       defaults: "2026-08-30",
       api_host: report.project.server,
@@ -117,24 +120,25 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
       cross_subdomain_cookie: false,
       // The host drains its own eligibility-checked queue. Avoid another delayed batch.
       request_batching: false,
-      // Accept only deliberate app events. DOM activity, raw exceptions, click locations
-      // and frustration signals would bypass the host's redaction and event policy.
+      // General DOM activity and raw errors stay off. Only approved dead clicks survive the filter.
       autocapture: false,
       capture_exceptions: false,
       capture_heatmaps: false,
-      capture_dead_clicks: false,
+      capture_dead_clicks: clicks ? { capture_dead_swipes: false } : false,
+      mask_all_text: true,
       disable_surveys: true,
       // The router only reports settled, public route templates. We pair exits below.
       capture_pageview: false,
       capture_pageleave: false,
       capture_performance: {
         web_vitals: true,
-        // Keep the measurements. Omit element attribution and replay resource timings.
-        web_vitals_attribution: false,
+        web_vitals_attribution:
+          !report.isTest && signals.attribution ? ["INP", "LCP", "CLS"] : false,
         network_timing: false,
       },
       __extensionClasses: {
         ...SessionReplayExtensions,
+        ...(clicks && { deadClicksAutocapture: AnalyticsExtensions.deadClicksAutocapture }),
         webVitalsAutocapture: AnalyticsExtensions.webVitalsAutocapture,
       },
       disable_external_dependency_loading: true,
@@ -149,10 +153,16 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
           event.properties.$current_url = page();
           return event;
         }
-        const metrics = event.event === "$web_vitals" ? vitals(event.properties) : null;
-        const source = metrics ? firstView : sending;
+        const isMetric = event.event === "$web_vitals";
+        const isClick = event.event === "$dead_click";
+        // A delayed observer can be the first activity after a tab expires.
+        if (isMetric || isClick) void report.visit;
+        const metrics = isMetric ? signals.vitals(event.properties) : null;
+        const control = isClick && clicks ? signals.control(event.properties.$elements) : undefined;
+        if ((isMetric && !metrics) || (isClick && !control)) return null;
+        const source = isMetric ? firstView : isClick ? currentView : sending;
         if (!source || source.distinct_id !== report.tabId) return null;
-        if (!metrics && event.event !== source.event) return null;
+        if (!isMetric && !isClick && event.event !== source.event) return null;
         const { $lib, $lib_version, $lib_custom_api_host } = event.properties;
         return {
           uuid: event.uuid,
@@ -161,6 +171,7 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
           properties: {
             ...source.properties,
             ...metrics,
+            ...(control && { control }),
             ...pageProperties(event.event, event.properties, source),
             token: report.project.token,
             distinct_id: source.distinct_id,
@@ -242,6 +253,7 @@ export function createPostHogClient<T extends VisitSource>({ page, replay }: Cli
       }
     };
     const leave = () => {
+      discardClicks();
       const view = currentView;
       currentView = undefined;
       if (!view || !permitted(report)) return;

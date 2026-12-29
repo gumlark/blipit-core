@@ -52,7 +52,13 @@ export function connectVisits(source: VisitSource, publicPage: () => string) {
 
 The host provides a public project key, the approved proxy, anonymous tab and session IDs, an event subscription and a live permission check. The host owns route templates and validation of **all** submitted fields. Use only sanitized URL and event properties. Never pass the raw location, referrer, typed content or a saved identifier. The client discards SDK enrichment outside a short list of metadata and numeric measurements. It pairs exits with permitted pageviews and asks the source for a fresh view after a page restore. The source should call `onForget` on opt-out and `onTabRollover` on tab expiry.
 
-Automatic clicks, form events, heatmaps and dead clicks are off. A host can send sanitized errors explicitly. The client counts pageviews from the router, pairs exits and keeps numeric performance metrics. It omits element attribution and network timing because those can describe on-screen content and resources. The host checks eligibility as it drains its own queue, so the SDK does not add a second batch delay.
+General autocapture, form events, heatmaps and dead swipes are off. A host can send sanitized errors explicitly. The client counts pageviews from the router, pairs exits and keeps numeric performance metrics. It omits network timing and raw attribution. The host checks eligibility as it drains its own queue, so the SDK does not add a second batch delay.
+
+### Optional control and performance diagnostics
+
+Supply `diagnostics: { controls: ["play"], components: ["menu"] }` to opt in. Use static, public names only. The SDK detects a potential dead click when it observes no response to a click. The client keeps only the first approved `data-testid` on the clicked element or its ancestors as `control` on `$dead_click`. It discards pending candidates at view boundaries and on opt-out. A dead click is a signal to investigate, since some actions have no observable page change.
+
+Web Vitals can include `inp_component`, `lcp_component` and `cls_component` when the corresponding target path starts at a listed DOM id. Unrecognized targets contribute only numeric measurements. Both lists default to empty. The client discards text, selectors, element chains, resource URLs and coordinates. Tests marked by the host are excluded. No replay permission is implied.
 
 The SDK sends each approved payload once. A failed delivery can lose a measurement. Automatic retries reuse previously approved payloads after consent changes. Core disables the SDK retry queue before the first host event and pins the optional peer because this switch uses an SDK internal. Run the real SDK opt-out regression before upgrading or replacing that switch.
 

@@ -96,6 +96,12 @@ it("pairs views and exits on one memory-only sender and drops stale measurements
       capture_pageview: false,
       capture_pageleave: false,
       autocapture: false,
+      capture_dead_clicks: false,
+      capture_performance: {
+        web_vitals: true,
+        web_vitals_attribution: false,
+        network_timing: false,
+      },
     }),
   );
   expect(sdk.capture.mock.calls.map(([name]) => name)).toEqual([
@@ -107,6 +113,9 @@ it("pairs views and exits on one memory-only sender and drops stale measurements
   expect(exit.properties.$prev_pageview_pathname).toBe("/home");
   expect(JSON.stringify(exit)).not.toContain("private");
   const filter = sdk.init.mock.calls[0][1].before_send;
+  expect(
+    filter({ event: "$dead_click", properties: { $elements: [{ "attr__data-testid": "play" }] } }),
+  ).toBeNull();
   const metric = {
     event: "$web_vitals",
     properties: { $web_vitals_CLS_value: 0, $web_vitals_CLS_event: { target: "private" } },

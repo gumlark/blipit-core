@@ -39,8 +39,7 @@ export function approvedSignals(policy?: Diagnostics) {
       const field =
         metric === "INP" ? "interactionTarget" : metric === "CLS" ? "largestShiftTarget" : "target";
       const details = properties[`$web_vitals_${metric}_event`] as
-        | { attribution?: Record<string, unknown> }
-        | undefined;
+        { attribution?: Record<string, unknown> } | undefined;
       const name = component(details?.attribution?.[field]);
       if (name) values[`${metric.toLowerCase()}_component`] = name;
     }

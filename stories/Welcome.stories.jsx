@@ -11,7 +11,7 @@ export const Guide = {
       <div className="eyebrow">Gumlark · Design system · 0.8.0</div>
       <h1>Build a BlipIt game</h1>
       <p>
-        Explore the real controls behind Baseball Legends and Hockey Dynasty. Use the sidebar to
+        Explore the real controls behind Baseball Legends and Bench Boss Hockey. Use the sidebar to
         open an example, try the controls, then copy the usage pattern into your game.
       </p>
       <div className="grid">

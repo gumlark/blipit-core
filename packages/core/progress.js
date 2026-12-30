@@ -9,7 +9,7 @@ export const sports = /* @__PURE__ */ Object.freeze([
   /* @__PURE__ */ Object.freeze({
     id: "dynasty",
     sport: "Hockey",
-    name: "Hockey Dynasty",
+    name: "Bench Boss Hockey",
     url: "https://dynasty.blipit.net",
   }),
 ]);

@@ -14,7 +14,7 @@ const suspicious = {
   "a private key": /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   "an access token":
     /\b(npm_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|ph[cx]_[A-Za-z0-9]{30,}|sk-[\w-]{30,}|AKIA[A-Z0-9]{16})/,
-  "a path from somebody's computer": /\/home\/\w|\/Users\/\w|[A-Z]:\\{1,2}Users\\/i,
+  "a path from somebody's computer": /\/home\/\w|\/Users\/\w|[A-Za-z]:\\{1,2}[Uu]sers\\/,
   "a personal email address": /[\w.+-]+@(?!gumlark\.com\b)[\w-]+\.(com|net|org|dev|io|app)\b/i,
 };
 

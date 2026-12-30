@@ -14,6 +14,7 @@ const pkg = {
 function check(extra = {}, manifest = {}) {
   const files = {
     LICENSE: "GPL",
+    "index.js": 'export * from "./Home/index.js";',
     "README.md": "Write to hello@gumlark.com",
     "package.json": JSON.stringify({ ...pkg, ...manifest }),
     "dist/index.js": "export {}",

@@ -611,6 +611,33 @@ describe("a game spoken from recordings", () => {
     expect(own.canDownload()).toBe(false);
   });
 
+  it("keeps the list that its files belong to when the site changes meanwhile", async () => {
+    vi.useFakeTimers();
+    const library = await open();
+    const voice = createRecordedVoice(library, speaker().output);
+    alternates = { play_by_play: { "foul ball": ["newer"] } };
+    const line = said("Foul ball.", library.find("play_by_play", "Foul ball."));
+    for (let i = 0; i < 12; i++) await voice.speak(line, never());
+    await vi.advanceTimersByTimeAsync(120_000);
+    const kept = await saved.get(absolute(library.list))?.text();
+    expect(kept).toBe(library.listText());
+    expect(kept).not.toContain("newer");
+    voice.dispose();
+  });
+
+  it("plays at the volume it is given", async () => {
+    const library = await open();
+    const { output } = speaker();
+    const node = output();
+    const gain = vi.spyOn(node.context, "createGain");
+    const voice = createRecordedVoice(library, () => node, { keep: false });
+    voice.setVolume(0.2);
+    const line = said("Foul ball.", library.find("play_by_play", "Foul ball."));
+    expect(await voice.speak(line, never())).toBe(true);
+    expect(gain.mock.results[0].value.gain.value).toBe(0.2);
+    voice.dispose();
+  });
+
   it("removes recordings that a new list no longer has", async () => {
     vi.useFakeTimers();
     saved.set(absolute(`${HERE}old.mp3`), new Response());

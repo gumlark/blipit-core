@@ -15,6 +15,11 @@ export interface SavedOptions {
 export interface SaveQueue {
   /** The address of the list of files. */
   list: string;
+  /**
+   * The list that `known` comes from. A newer one on the site would name files that this page never
+   * saves, and an offline game would miss them.
+   */
+  listText: string;
   /** Saved first, so that a game offline can start. */
   starter: readonly string[];
   known: readonly string[];
@@ -44,8 +49,6 @@ const absolute = (url: string): string => new URL(url, location.href).href;
 /** Unknown addresses often answer with the app's own page. */
 export const isAudio = (response: Response): boolean =>
   response.ok && (response.headers.get("content-type")?.startsWith("audio/") ?? false);
-const isPage = (response: Response): boolean =>
-  /^\s*text\/html/i.test(response.headers.get("content-type") ?? "");
 
 export const isSavingData = (): boolean =>
   (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -74,7 +77,7 @@ export const createSavedVoices = ({
   };
 
   const fillNow = async (
-    { starter, list, known, names }: SaveQueue,
+    { starter, list, listText, known, names }: SaveQueue,
     quiet: () => Promise<boolean>,
   ): Promise<boolean> => {
     const cache = await open();
@@ -101,9 +104,8 @@ export const createSavedVoices = ({
     };
     for (const url of starter) if (!(await save(url))) return false;
     if (!(await ready())) return false;
-    const fresh = await fetch(list, { signal: AbortSignal.timeout(FILE_MS) }).catch(() => null);
-    if (!fresh?.ok || isPage(fresh) || !canDownload()) return false;
-    await put(cache, absolute(list), fresh);
+    const headers = { "content-type": "application/json" };
+    await put(cache, absolute(list), new Response(listText, { headers }));
     const wanted = new Set(known.map(absolute));
     const old = (await cache.keys()).filter(({ url }) => url.endsWith(".mp3") && !wanted.has(url));
     await Promise.all(old.map((request) => cache.delete(request)));

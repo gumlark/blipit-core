@@ -18,6 +18,7 @@ export interface RecordedVoice {
   /** Fetches the list of recordings, for a booth that is turned on mid-game. */
   warm(): Promise<void>;
   setPaused(paused: boolean): void;
+  /** From 0 to 1. Pass only 0 or 1 if the mixer sets the level, or it counts twice. */
   setVolume(volume: number): void;
   dispose(): void;
 }
@@ -121,9 +122,10 @@ export const createRecordedVoice = (
     if (allSaved || saving || ++heard < LINES_BEFORE_SAVING || !saved.canDownload()) return;
     saving = true;
     const known = library.all();
+    const listText = library.listText() ?? "";
     const starter = known.filter((url) => !library.isName(url));
     allSaved = await saved
-      .fill({ starter, list: library.list, known, names }, quiet)
+      .fill({ starter, list: library.list, listText, known, names }, quiet)
       .catch(() => false);
     saving = false;
   };
@@ -204,7 +206,7 @@ export const createRecordedVoice = (
       player.setPaused(next);
     },
     setVolume(next) {
-      volume = Math.sign(next);
+      volume = next;
       player.setVolume(volume);
       if (volume === 0) player.stop();
     },

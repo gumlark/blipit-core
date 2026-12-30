@@ -15,6 +15,8 @@ export interface VoiceLibrary {
   isName(url: string): boolean;
   /** The address of the list. */
   readonly list: string;
+  /** The list as it was fetched, or null before. */
+  listText(): string | null;
   /** Fetches the list the first time. Resolves once known whether there are recordings. */
   ready(): Promise<void>;
   /**
@@ -39,6 +41,7 @@ export const createVoiceLibrary = (
   { saved: savedOf, enoughSaved = 120, listMs = 6000 }: LibraryOptions,
 ): VoiceLibrary => {
   let manifest: VoiceManifest | null = null;
+  let text: string | null = null;
   let loading: Promise<void> | null = null;
   /** Null while the network answers. */
   let saved: ReadonlySet<string> | null = null;
@@ -81,7 +84,10 @@ export const createVoiceLibrary = (
 
   const load = async () => {
     const value: unknown = await fetch(list, { signal: AbortSignal.timeout(listMs) })
-      .then((response) => response.json())
+      .then(async (response) => {
+        text = await response.text();
+        return JSON.parse(text);
+      })
       // Not part of this build, or offline before it was ever fetched.
       .catch(() => null);
     if (isManifest(value)) read(value);
@@ -114,6 +120,7 @@ export const createVoiceLibrary = (
     alternates: (original) => takes.get(original)?.filter(offered) ?? [],
     isName: (url) => names.has(url) || extras.has(url),
     list,
+    listText: () => (manifest ? text : null),
     ready: () => (loading ??= load()),
     async lost(url, answered) {
       if (answered) missing.add(url);

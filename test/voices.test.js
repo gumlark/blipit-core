@@ -5,7 +5,12 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { copyVoices, makePacks, mergeManifests } from "@gumlark/blipit-voices/build";
-import { FIRST_NAMES, LAST_NAMES, MORE_LAST_NAMES } from "@gumlark/blipit-voices/names";
+import {
+  FIRST_NAMES,
+  HOCKEY_LAST_NAMES,
+  LAST_NAMES,
+  MORE_LAST_NAMES,
+} from "@gumlark/blipit-voices/names";
 
 const list = {
   styles: ["television", "radio"],
@@ -116,6 +121,6 @@ test("shipped lists of names never change, or existing leagues would", () => {
     "923f4d5e64a1",
     "79f2428e9440",
   ]);
-  const last = [...LAST_NAMES, ...MORE_LAST_NAMES];
+  const last = [...LAST_NAMES, ...MORE_LAST_NAMES, ...HOCKEY_LAST_NAMES];
   assert.equal(new Set(last).size, last.length);
 });

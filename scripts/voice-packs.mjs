@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { makePacks } from "@gumlark/blipit-voices/build";
-import { LAST_NAMES, MORE_LAST_NAMES } from "@gumlark/blipit-voices/names";
+import { HOCKEY_LAST_NAMES, LAST_NAMES, MORE_LAST_NAMES } from "@gumlark/blipit-voices/names";
 
 const [game, version, from, to] = process.argv.slice(2);
 assert.ok(["baseball", "hockey"].includes(game), "Give the game, baseball or hockey");
@@ -16,7 +16,7 @@ const packs = await makePacks({
   to,
   game,
   version,
-  names: [...LAST_NAMES, ...MORE_LAST_NAMES],
+  names: [...LAST_NAMES, ...MORE_LAST_NAMES, ...HOCKEY_LAST_NAMES],
   // Undecided. Until the owner has chosen, makePacks marks the packs private and npm refuses them.
   license: "UNLICENSED",
 });

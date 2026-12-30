@@ -1,3 +1,5 @@
+import type { Speaker } from "./manifest.js";
+
 /**
  * The names of made-up players, shared by the games so that one recording serves them all. Games
  * deal names from a seed, so a change of order or content would rename the players of leagues that
@@ -564,11 +566,61 @@ export const MORE_LAST_NAMES: readonly string[] = [
   "Ziegler",
 ];
 
+/** Last names that only the hockey game has so far. None is recorded yet. */
+export const HOCKEY_LAST_NAMES: readonly string[] = [
+  "Anand",
+  "Ashby",
+  "Berg",
+  "Blanc",
+  "Chen",
+  "Danner",
+  "Dube",
+  "Dubois",
+  "Duran",
+  "Eriksen",
+  "Fontaine",
+  "Han",
+  "Havel",
+  "Inoue",
+  "Ivers",
+  "Jost",
+  "Kaur",
+  "Kim",
+  "Knox",
+  "Koivu",
+  "Lorne",
+  "Martel",
+  "McNeil",
+  "Nowak",
+  "Orris",
+  "Otis",
+  "Pavlov",
+  "Peltier",
+  "Qadir",
+  "Ramos",
+  "Rios",
+  "Roux",
+  "Roy",
+  "Ryder",
+  "Sharp",
+  "Singh",
+  "Sund",
+  "Toma",
+  "Tremblay",
+  "Ulrich",
+  "Wells",
+  "Wolf",
+  "Xu",
+  "Yates",
+  "Zoric",
+];
+
 /**
- * How to spell a name for the voice when it says it wrong from the usual spelling. For making
- * recordings only: lists and scripts keep the usual one.
+ * Spellings that made a voice say a name right, for making recordings only: lists and scripts keep
+ * the usual one. No spelling works every time, so make several takes and compare them.
  */
-export const SAY_AS: Readonly<Record<string, string>> = {
-  Lubin: "Loobin",
-  Naftali: "NAHF-tuh-lee",
+export const SAY_AS: Readonly<Record<string, Readonly<Record<Speaker, readonly string[]>>>> = {
+  BlipIt: { play_by_play: ["Blip it"], color: ["Blip it"] },
+  Lubin: { play_by_play: ["Loobin"], color: ["Loobin"] },
+  Naftali: { play_by_play: ["Noftahli", "Nahftali"], color: ["Noff-tolly"] },
 };

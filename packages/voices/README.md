@@ -74,11 +74,12 @@ if (clips) await voice.speak({ clips, within: 900 }, signal);
 - A line with several takes changes take each time it is heard, also from one game to the next.
 - After twelve lines the rest is saved on the device while nobody talks: common calls first, names last. It stops for a full device, a lost connection or a browser that saves data.
 - The service worker has to answer from the same cache. **Keep the cache's name and the files' addresses** when a game moves to this package, or its players download all voices again.
+- A player with an open page may still have the last release's list, and ask for a take that is gone. A missing extra take falls back to the first one. A missing first take leaves out its line, which isn't offered again. The page has the new list the next time it loads.
 - Give each folder of voices its own cache. Recordings that a new list no longer has are removed from it.
 
 ## Names
 
-`@gumlark/blipit-voices/names` has `FIRST_NAMES`, `LAST_NAMES` and `MORE_LAST_NAMES`. Games deal them from a seed, so a shipped list never changes. New names go into a new list. `SAY_AS` holds the spelling that makes the voice say a name right.
+`@gumlark/blipit-voices/names` has `FIRST_NAMES`, `LAST_NAMES`, `MORE_LAST_NAMES` and `HOCKEY_LAST_NAMES`. Games deal them from a seed, so a shipped list never changes. New names go into a new list. `SAY_AS` holds spellings that made Walt or Jim say a name right.
 
 ## The format
 

@@ -23,6 +23,8 @@ function check(extra = {}, manifest = {}) {
 }
 
 test("a clean package passes", () => {
+  const ranges = { a: "1.2.3", b: "^10.0.0", c: ">=18 <20", d: "^1.0.0 || ~2.1.0-beta.1" };
+  assert.deepEqual(check({}, { dependencies: ranges, peerDependencies: ranges }), []);
   assert.deepEqual(check({ "tv.css": "", "dist/Home/index.d.ts": "", "brand/logo.svg": "" }), []);
 });
 test("files that don't belong in a package are named", () => {
@@ -51,6 +53,7 @@ test("tokens, keys and personal details are caught in any file", () => {
     "-----BEGIN RSA " + "PRIVATE KEY-----",
     "/home/" + "someone/project",
     "C:\\Users\\" + "someone",
+    "C:\\\\Users\\\\" + "someone",
     "someone@" + "example.com",
   ])
     assert.equal(check({ "dist/index.js": text }).length, 1, text);
@@ -63,6 +66,11 @@ test("a wrong manifest is caught", () => {
     { license: "MIT" },
     { repository: { ...pkg.repository, url: "git+https://github.com/somebody/fork.git" } },
     { repository: { url: pkg.repository.url } },
+    { publishConfig: { registry: "https://example.com" } },
+    { dependencies: { other: "git+https://github.com/somebody/other.git" } },
+    { dependencies: { other: "somebody/other" } },
+    { optionalDependencies: { other: "file:../other" } },
+    { peerDependencies: { other: "https://example.com/other.tgz" } },
     { scripts: { postinstall: "node run.js" } },
   ])
     assert.equal(check({}, change).length, 1, JSON.stringify(change));

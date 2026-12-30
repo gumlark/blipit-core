@@ -14,7 +14,7 @@ const suspicious = {
   "a private key": /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   "an access token":
     /\b(npm_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|ph[cx]_[A-Za-z0-9]{30,}|sk-[\w-]{30,}|AKIA[A-Z0-9]{16})/,
-  "a path from somebody's computer": /\/home\/\w|\/Users\/\w|[A-Z]:\\Users\\/,
+  "a path from somebody's computer": /\/home\/\w|\/Users\/\w|[A-Z]:\\{1,2}Users\\/i,
   "a personal email address": /[\w.+-]+@(?!gumlark\.com\b)[\w-]+\.(com|net|org|dev|io|app)\b/i,
 };
 
@@ -44,6 +44,11 @@ export function problems(name, version, files, read) {
   if (pkg.repository?.url !== repository) found.push("the repository address is wrong");
   if (pkg.repository?.directory !== `packages/${name}`)
     found.push("the repository directory is wrong");
+  // npm obeys these settings, so they could send the package to another server or make it private.
+  if (pkg.publishConfig) found.push("it has a publishConfig");
+  for (const group of ["dependencies", "optionalDependencies", "peerDependencies"])
+    for (const [dependency, range] of Object.entries(pkg[group] ?? {}))
+      if (!/^[\w.^~<>=| *-]+$/.test(range)) found.push(`${dependency} doesn't come from npm`);
   for (const script of ["preinstall", "install", "postinstall", "prepare"])
     if (pkg.scripts?.[script]) found.push(`it would run "${script}" on a player's computer`);
   return found;

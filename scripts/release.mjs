@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { names, unreleased } from "./archives.mjs";
 
-const names = ["components", "config", "core", "physics", "saves", "tv"];
 const version = process.env.VERSION;
 assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 const dirs = readdirSync("packages", { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
   .sort();
-assert.deepEqual(dirs, names, "Update the release list when adding or removing a package.");
-for (const name of names) {
+assert.deepEqual(
+  dirs,
+  [...names, ...unreleased].sort(),
+  "Update the release list when adding or removing a package.",
+);
+for (const name of dirs) {
   const pkg = JSON.parse(readFileSync(join("packages", name, "package.json"), "utf8"));
   assert.equal(pkg.name, "@gumlark/blipit-" + name);
   assert.equal(pkg.version, version, pkg.name + " has a different version.");
   assert.equal(pkg.license, "GPL-3.0-only");
 }
-console.log("All packages match v" + version);
+console.log(`All packages match v${version}. Not in the release: ${unreleased.join(", ")}`);

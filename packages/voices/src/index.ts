@@ -1,0 +1,11 @@
+export type { LibraryOptions, VoiceLibrary } from "./library.js";
+export { createVoiceLibrary } from "./library.js";
+export type { Speaker, VoiceManifest } from "./manifest.js";
+export { isManifest, SPEAKERS } from "./manifest.js";
+export type { ClipPlayer } from "./playback.js";
+export { createClipPlayer } from "./playback.js";
+export type { SavedOptions, SavedVoices, SaveQueue } from "./saved.js";
+export { createSavedVoices, isAudio, isSavingData } from "./saved.js";
+export type { RecordedLine, RecordedVoice } from "./voice.js";
+export { createRecordedVoice } from "./voice.js";
+export { keyOf, sentencesOf } from "./words.js";

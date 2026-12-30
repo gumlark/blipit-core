@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "node scripts/compat.mjs && tsc -p packages/core && tsc -p packages/tv && tsc -p packages/components",
-    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/core && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components && tsc --noEmit -p packages/physics",
+    "build": "node scripts/compat.mjs && tsc -p packages/core && tsc -p packages/tv && tsc -p packages/components && tsc -p packages/voices",
+    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/core && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components && tsc --noEmit -p packages/voices && tsc --noEmit -p packages/physics",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js packages/physics/physics.test.js && npm run test:units",

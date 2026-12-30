@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { verifyBundles } from "./bundles.js";
-import { checkArchive, names } from "../scripts/archives.mjs";
+import { checkArchive, names, unreleased } from "../scripts/archives.mjs";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -41,8 +41,9 @@ try {
     "@gumlark/blipit-physics",
     "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
+    "@gumlark/blipit-voices",
   ]);
-  for (const name of names) checkArchive(cwd, name, packages[0].version);
+  for (const name of [...names, ...unreleased]) checkArchive(cwd, name, packages[0].version);
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
   npm(
     cwd,
@@ -81,6 +82,10 @@ try {
  import {TransportBar} from "@gumlark/blipit-tv";
  import eslint from "@gumlark/blipit-config/eslint";
  import style from "@gumlark/blipit-config/prettier";
+ import {keyOf} from "@gumlark/blipit-voices";
+ import {LAST_NAMES} from "@gumlark/blipit-voices/names";
+ import {mergeManifests} from "@gumlark/blipit-voices/build";
+ if(keyOf("Home run, Adams!")!=="home run adams"||!LAST_NAMES.includes("Adams")||mergeManifests([]).format!==1)throw Error("voices");
  import {accessSync} from "node:fs";
  if(!createBigChew||!StudioFooter||!GameThemeProvider||!ScheduleDays||!AppHeader||!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
  for(const path of ["components/theme.css","components/help.css","components/backup.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
@@ -93,6 +98,7 @@ try {
   if (dest) {
     mkdirSync(dest);
     const sums = packages
+      .filter((p) => names.some((name) => p.name === "@gumlark/blipit-" + name))
       .map((p) => p.filename)
       .sort()
       .map((file) => {
@@ -102,7 +108,7 @@ try {
       });
     writeFileSync(join(dest, "SHA256SUMS"), sums.join("\n") + "\n");
   }
-  console.log("Installed all six tarballs in an empty project");
+  console.log("Installed all tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

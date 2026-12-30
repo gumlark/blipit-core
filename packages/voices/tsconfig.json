@@ -1,0 +1,9 @@
+{
+  "extends": "@gumlark/blipit-config/browser.json",
+  "compilerOptions": {
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

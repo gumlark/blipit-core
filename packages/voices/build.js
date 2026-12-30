@@ -77,22 +77,21 @@ export async function copyVoices({ packs, to }) {
     info.push({ name, version, files: stemsOf(list).length, bytes });
   }
   const merged = mergeManifests(lists);
-  await mkdir(target, { recursive: true });
-  let copied = 0;
+  const missing = [];
   for (const [stem, path] of sources) {
-    const file = join(target, `${stem}.mp3`);
-    const [old, audio] = [await readOrNull(file), await readFile(path)];
-    if (old?.equals(audio)) continue;
+    const old = await readOrNull(join(target, `${stem}.mp3`));
+    if (!old) missing.push([stem, path]);
     // Players keep a file under its address for good, so another recording needs another name.
-    if (old) throw new Error(`${stem}.mp3 is there with another recording`);
-    await writeFile(file, audio);
-    copied++;
+    else if (!old.equals(await readFile(path)))
+      throw new Error(`${stem}.mp3 is there with another recording`);
   }
+  await mkdir(target, { recursive: true });
+  for (const [stem, path] of missing) await copyFile(path, join(target, `${stem}.mp3`));
   await writeFile(join(target, "manifest.json"), JSON.stringify(merged) + "\n");
   const unused = (await readdir(target)).filter(
     (file) => file.endsWith(".mp3") && !sources.has(file.slice(0, -4)),
   );
-  return { packs: info, copied, unused };
+  return { packs: info, copied: missing.length, unused };
 }
 
 const isEmpty = (list) => stemsOf(list).length === 0;

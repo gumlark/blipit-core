@@ -4,6 +4,8 @@ The seven packages are `@gumlark/blipit-core`, `-components`, `-tv`, `-saves`, `
 
 A version on npm can't be replaced, and it can hardly be taken back. Get the owner's go before sending the first release, because npm shows a public placeholder, `0.0.0-stage`, as soon as a new name is sent.
 
+npm publicly shows the email address of the account that publishes, with every version. Use an account with a studio address, not a personal one.
+
 `scripts/npm-stage.mjs` downloads the archives from the GitHub Release. It compares them with `SHA256SUMS` and with what npm already has. It stops before sending anything if an archive holds an unexpected file, a token, a personal address or an install script. The same check runs in `npm run test:install` on every pull request. Without `--stage` it sends nothing.
 
 ## First release
@@ -16,7 +18,7 @@ node scripts/npm-stage.mjs 0.11.1
 node scripts/npm-stage.mjs 0.11.1 --stage
 ```
 
-Approve the seven versions on npmjs.com under Staged Packages, then run `npm logout`.
+npm validates each version for a few minutes before it can be approved, so refresh the page until it can. Approve the seven versions on npmjs.com under Staged Packages, then run `npm logout`.
 
 ## Voices
 

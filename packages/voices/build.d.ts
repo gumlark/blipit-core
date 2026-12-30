@@ -1,4 +1,4 @@
-import type { VoiceManifest } from "./dist/index.js";
+import type { VoiceManifest } from "./dist/manifest.js";
 
 export interface PackInfo {
   name: string;
@@ -18,6 +18,8 @@ export function copyVoices(options: {
   /** Folders of the installed packs, such as `node_modules/@gumlark/blipit-voices-baseball`. */
   packs: readonly (string | URL)[];
   to: string | URL;
+  /** Goes on even when the folder's present list has lines that no pack has. */
+  allowFewer?: boolean;
 }): Promise<{
   packs: PackInfo[];
   copied: number;
@@ -38,6 +40,6 @@ export function makePacks(options: {
   version: string;
   /** Last names. */
   names: readonly string[];
-  /** The license of the recordings, as npm writes it. */
+  /** The license of the recordings, as npm writes it. "UNLICENSED" makes private packs. */
   license: string;
 }): Promise<PackInfo[]>;

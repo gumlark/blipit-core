@@ -81,6 +81,23 @@ test("a pack with a missing or a changed file stops the build before anything is
     );
     assert.deepEqual(await readdir(to), ["a3.mp3"]);
   }));
+test("a forgotten pack can't silence its lines unnoticed", () =>
+  inFolder(async ({ folder, options }) => {
+    await makePacks(options);
+    const to = join(folder, "game");
+    const packs = places(options.to);
+    await copyVoices({ packs, to });
+    await assert.rejects(copyVoices({ packs: [], to }), /Name the packs/);
+    await assert.rejects(copyVoices({ packs: [packs[0]], to }), /1 lines .* "home run adams"/);
+    const { unused } = await copyVoices({ packs: [packs[0]], to, allowFewer: true });
+    assert.deepEqual(unused.sort(), ["a1.mp3", "b1.mp3", "b2.mp3"]);
+  }));
+test("packs need a word on their license, and every recording a line", () =>
+  inFolder(async ({ from, options }) => {
+    await assert.rejects(makePacks({ ...options, license: undefined }), /Give the license/);
+    await writeFile(join(from, "zz.mp3"), "sound");
+    await assert.rejects(makePacks(options), /zz\.mp3 is in no line/);
+  }));
 test("a file name can't leave the folder", () =>
   inFolder(async ({ from, options }) => {
     const odd = { ...list, alternates: { color: { "the adams family": ["../secret"] } } };

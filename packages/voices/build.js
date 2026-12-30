@@ -1,5 +1,5 @@
 // Runs in Node, while a game is built or a pack is made. Nothing here reaches a player.
-import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isManifest, isStem, SPEAKERS } from "./dist/manifest.js";
@@ -52,7 +52,14 @@ export function mergeManifests(manifests) {
   };
 }
 
-export async function copyVoices({ packs, to }) {
+/** Lines that this list has and the other one lacks. */
+const linesLost = (before, after) =>
+  SPEAKERS.flatMap((who) =>
+    Object.keys(before.clips[who]).filter((key) => !Object.hasOwn(after.clips[who], key)),
+  );
+
+export async function copyVoices({ packs, to, allowFewer = false }) {
+  if (!packs.length) throw new Error("Name the packs to copy");
   const target = pathOf(to);
   const lists = [];
   const info = [];
@@ -77,6 +84,11 @@ export async function copyVoices({ packs, to }) {
     info.push({ name, version, files: stemsOf(list).length, bytes });
   }
   const merged = mergeManifests(lists);
+  const present = await readOrNull(join(target, "manifest.json"));
+  const lost = present ? linesLost(checked(JSON.parse(present), target), merged) : [];
+  // A forgotten pack would silence its lines, and players' devices would delete them.
+  if (lost.length && !allowFewer)
+    throw new Error(`No pack has ${lost.length} lines that ${target} has, such as "${lost[0]}"`);
   const missing = [];
   for (const [stem, path] of sources) {
     const old = await readOrNull(join(target, `${stem}.mp3`));
@@ -86,7 +98,12 @@ export async function copyVoices({ packs, to }) {
       throw new Error(`${stem}.mp3 is there with another recording`);
   }
   await mkdir(target, { recursive: true });
-  for (const [stem, path] of missing) await copyFile(path, join(target, `${stem}.mp3`));
+  for (const [stem, path] of missing) {
+    // Under its own name only once it is whole, so that a stopped build can start again.
+    const part = join(target, `${stem}.part`);
+    await copyFile(path, part);
+    await rename(part, join(target, `${stem}.mp3`));
+  }
   await writeFile(join(target, "manifest.json"), JSON.stringify(merged) + "\n");
   const unused = (await readdir(target)).filter(
     (file) => file.endsWith(".mp3") && !sources.has(file.slice(0, -4)),
@@ -124,8 +141,14 @@ function split(list, names) {
 }
 
 export async function makePacks({ from, to, game, version, names, license }) {
+  if (!license) throw new Error("Give the license of the recordings, or UNLICENSED");
   const [source, target] = [pathOf(from), pathOf(to)];
   const list = checked(await readJson(join(source, "manifest.json")), source);
+  const listed = new Set(stemsOf(list));
+  const orphan = (await readdir(source)).find(
+    (file) => file.endsWith(".mp3") && !listed.has(file.slice(0, -4)),
+  );
+  if (orphan) throw new Error(`${orphan} is in no line of the list`);
   await mkdir(target, { recursive: true });
   if ((await readdir(target)).length) throw new Error(`${target} is not empty`);
   const info = [];

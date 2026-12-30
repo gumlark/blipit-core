@@ -54,7 +54,7 @@ await copyVoices({
 });
 ```
 
-It checks that every listed file is there, joins the lists into one `manifest.json` and deletes nothing. It stops if a file would change under the same name, because players keep a file for good.
+It checks that every listed file is there, joins the lists into one `manifest.json` and deletes nothing. It stops if a file would change under the same name, because players keep a file for good. It also stops if the folder has lines that no pack has, for a forgotten pack would silence them. Pass `allowFewer: true` to drop lines on purpose.
 
 Play them:
 

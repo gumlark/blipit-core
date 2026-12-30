@@ -1,6 +1,6 @@
 # BlipIt identity
 
-The six cream outlines use custom lettering based on Caprasimo. All six paths match the Baseball Legends and Hockey Dynasty name stamps. Use this artwork intact, including the long p and dot. The family mustache uses the original curl and gold nose without headgear. Give it space beside the wordmark. Supply a game's own mark, palette and title through its sport definition.
+The six cream outlines use custom lettering based on Caprasimo. All six paths match the name stamps of both games. Use this artwork intact, including the long p and dot. The family mustache uses the original curl and gold nose without headgear. Give it space beside the wordmark. Supply a game's own mark, palette and title through its sport definition.
 
 Caprasimo is copyright 2023 The Caprasimo Project Authors. The [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/caprasimo/OFL.txt) allows graphics such as this logo. See the [official FAQ, section 1.1](https://openfontlicense.org/ofl-faq/). This package contains finished SVG artwork. It includes no Caprasimo font file.
 

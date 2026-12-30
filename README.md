@@ -4,11 +4,13 @@
 
 A workspace for BlipIt libraries, including a dependency-free ES module for Gumlark games and the sport selector. Contributions are welcome. Use Node 24 and run `npm ci --ignore-scripts` followed by `npm run check` from a clean checkout.
 
-Install from the public release without a GitHub login or registry token.
+Install from npm.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.11.0/gumlark-blipit-core-0.11.0.tgz
+npm install @gumlark/blipit-core
 ```
+
+Each [GitHub Release](https://github.com/gumlark/blipit-core/releases) holds the same archives.
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
 
@@ -28,7 +30,7 @@ The original window opens the paired /recover page on a user gesture. A receiver
 
 ## Releases
 
-Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
+Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Then [put the same archives up for approval on npm](https://github.com/gumlark/blipit-core/blob/main/docs/npm.md). Pin exact versions in consumers and commit lockfiles.
 
 Licensed under GPL-3.0-only. See LICENSE.
 
@@ -51,7 +53,7 @@ Include the exported theme.css once. Use renderBrand for the same crest and name
 
 ## Packages
 
-Each [release](https://github.com/gumlark/blipit-core/releases) contains six public tarballs. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
+Each [release](https://github.com/gumlark/blipit-core/releases) contains the six public packages as archives. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
 
 - [@gumlark/blipit-core](packages/core) contains the sport directory and portable progress. Use the /progress entry for games that want only the data APIs. Version 0.3 static UI imports still work through a compatibility build.
 - [@gumlark/blipit-components](packages/components) contains the React header, footer and brand, static sport card and theme tokens. It includes the [BlipIt mustache](packages/components/brand/mustache.svg), [wordmark](packages/components/brand/wordmark.svg) and [favicon](packages/components/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
@@ -68,7 +70,7 @@ See [workflow and review guidance](docs/ci.md) for reusable CI.
 
 - [Game UI, theming and sport differences](docs/shared-ui.md)
 - [Proposed collections and scoring contracts](docs/domain-and-storage.md)
-- [Public npm rollout and rollback](docs/npm.md)
+- [Releases on npm and rollback](docs/npm.md)
 
 Changes to main go through pull requests. Resolve review conversations and run the required GitHub Actions test / quality check against the current base before squash or rebase merge. The check covers lint, formatting, types, unit tests, package installation, browser interaction and accessibility.
 

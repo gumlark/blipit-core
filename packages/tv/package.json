@@ -1,12 +1,17 @@
 {
   "name": "@gumlark/blipit-tv",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "author": "Gumlark <hello@gumlark.com>",
   "type": "module",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gumlark/blipit-core.git"
+    "url": "git+https://github.com/gumlark/blipit-core.git",
+    "directory": "packages/tv"
+  },
+  "homepage": "https://github.com/gumlark/blipit-core/tree/main/packages/tv#readme",
+  "bugs": {
+    "url": "https://github.com/gumlark/blipit-core/issues"
   },
   "description": "Themed React broadcast controls, replay, viewing modes and accessible settings for BlipIt games",
   "exports": {

@@ -2,11 +2,13 @@
 
 A dependency-free ES module for Gumlark games and the sport selector. Contributions are welcome. Use Node 24 and run `npm ci --ignore-scripts` followed by `npm run check` from a clean checkout.
 
-Install from the public release without a GitHub login or registry token.
+Install from npm.
 
 ```sh
-npm install https://github.com/gumlark/blipit-core/releases/download/v0.11.0/gumlark-blipit-core-0.11.0.tgz
+npm install @gumlark/blipit-core
 ```
+
+Each [GitHub Release](https://github.com/gumlark/blipit-core/releases) holds the same archives.
 
 Import `sports`, `portal` and `transferPair` from `@gumlark/blipit-core`. Opt in to shared palette and focus styles with `@gumlark/blipit-core/theme.css` and a `data-game` attribute. The homepage and each game own their artwork and sport-specific data.
 
@@ -20,7 +22,7 @@ The original window opens the paired /recover page on a user gesture. A receiver
 
 ## Releases
 
-Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Pin release URLs in consumers and commit lockfiles. See [the release checklist](https://github.com/gumlark/blipit-core/blob/main/docs/ci.md#build-and-release).
+Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Then [put the same archives up for approval on npm](https://github.com/gumlark/blipit-core/blob/main/docs/npm.md). Pin exact versions in consumers and commit lockfiles.
 
 Licensed under GPL-3.0-only. See LICENSE.
 

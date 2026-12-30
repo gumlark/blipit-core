@@ -1,32 +1,53 @@
-# Public npm release plan
+# Releases on npm
 
-Proposed rollout only. Keep the existing GitHub Release tarballs available for anonymous installs and rollback. The private workspace root stays private.
+The six packages are `@gumlark/blipit-core`, `-components`, `-tv`, `-saves`, `-physics` and `-config`. npm gets the exact archives of a [GitHub Release](ci.md#build-and-release), never a separate build. Sending them only [puts them up for approval](https://docs.npmjs.com/staged-publishing). A maintainer approves with two-factor sign-in, and only then can anyone install them. No npm token is stored anywhere.
+
+A version on npm can't be replaced, and it can hardly be taken back. Get the owner's go before sending the first release, because npm shows a public placeholder, `0.0.0-stage`, as soon as a new name is sent.
+
+`scripts/npm-stage.mjs` downloads the archives from the GitHub Release. It compares them with `SHA256SUMS` and with what npm already has. It stops before sending anything if an archive holds an unexpected file, a token, a personal address or an install script. The same check runs in `npm run test:install` on every pull request. Without `--stage` it sends nothing.
 
 ## First release
 
-1. Confirm that Gumlark controls the npm scope and has publish access to `@gumlark/blipit-core`, `@gumlark/blipit-components`, `@gumlark/blipit-tv`, `@gumlark/blipit-saves`, `@gumlark/blipit-physics` and `@gumlark/blipit-config`. Check each name and version on the public registry. Get owner approval before staging. [npm creates a public placeholder for a new name](https://docs.npmjs.com/staged-publishing/).
-2. Use one reviewed release commit, matching workspace versions, lockfile and Git tag. Follow [semantic versioning](https://docs.npmjs.com/about-semantic-versioning/). While on 0.x, document incompatible changes in a new minor release. Preserve existing imports and record peer requirements.
-3. Run the checks below on Node 24 with a pinned npm CLI supporting staging (11.15.0 or newer). Inspect the six archives for GPL licenses, declarations, runtime files, styles and artwork. Exclude secrets, player data and test output. Record integrity values and attach those same archives to the GitHub Release.
+npm only trusts a workflow for packages that exist, so a maintainer sends the first release from their own computer. It takes Node 22.14 and npm 11.15 or newer. Run this in a clone of this repository, at the release's tag:
 
 ```sh
-npm ci --ignore-scripts
-npm run check
-npm run test:install
-npx playwright install chromium
-npm run test:browser
-npm pack --workspaces --ignore-scripts --json
+npm login
+node scripts/npm-stage.mjs 0.11.1
+node scripts/npm-stage.mjs 0.11.1 --stage
 ```
 
-4. A maintainer signed in to npm with two-factor authentication stages each archive individually using [`npm stage publish <archive.tgz> --access public --tag next`](https://docs.npmjs.com/cli/v11/commands/npm-stage/). Verify the public registry, package names, versions, tags and downloaded contents before approving with 2FA. Each approval publishes independently. If one fails, check registry state before retrying.
+Approve the six versions on npmjs.com under Staged Packages, then run `npm logout`.
 
-## Subsequent releases
+## Trust the workflow
 
-Add a dedicated `publish.yml` in `gumlark/blipit-core` for protected release tags. Keep [PR checks](ci.md) read-only. Use a GitHub-hosted runner, pinned actions and an approved `npm` environment. Give only the staging job `id-token: write` alongside `contents: read`. Stage the verified archives without a stored publish token.
+Do this when the second release is ready on GitHub. npm forgets a trusted workflow that hasn't published within two days, and publishing includes the approval.
 
-Configure [trusted publishing](https://docs.npmjs.com/trusted-publishers/) separately for each package with that exact repository, workflow filename and environment. Allow staging only. Verify each manifest’s repository URL. Complete the first trusted publish within two days of setup, check provenance, then require 2FA and disable traditional publishing tokens.
+1. In the GitHub repository, create the environment `npm` and allow only the branch `main` to use it.
+2. For each of the six packages, let `publish.yml` send versions for approval, and nothing else:
 
-## Adoption and recovery
+```sh
+npm trust github @gumlark/blipit-core --file publish.yml --repo gumlark/blipit-core --env npm --allow-stage-publish --yes
+```
 
-- Compare each registry version’s `dist.integrity` with the release archive. Test fresh, unauthenticated npm and Yarn installs, including the React-free selector and both games with their peers. Respect the games’ package age gates.
-- After all six pass, a maintainer promotes the approved versions using [`npm dist-tag add <name>@<version> latest`](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). Replace tarball URLs with exact versions and commit lockfiles in separate Legends, Dynasty and selector PRs. Run each project’s build, accessibility and browser checks. Keep the selector on preview.
-- On failure revert consumer manifests and lockfiles together. Restore the previous good tag if available, [deprecate affected versions](https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions/) and ship a fix under a [new version](https://docs.npmjs.com/cli/v11/commands/npm-publish/). Tag changes alone leave pinned installs unchanged.
+3. Send the release with the workflow and approve it.
+4. For each package, turn off publishing with tokens. This keeps the trusted workflow working:
+
+```sh
+npm access set mfa=publish @gumlark/blipit-core
+```
+
+## Every later release
+
+1. Make the GitHub Release as described in [Build and release](ci.md#build-and-release).
+2. Run **Put a release up for approval on npm** from main with its version. Leave Stage unchecked for a rehearsal.
+3. Compare and approve the six versions on npmjs.com under Staged Packages. npm adds a [provenance statement](https://docs.npmjs.com/generating-provenance-statements) that names this workflow. The archives themselves were built and tested by the release workflow.
+
+Each package is approved on its own. If sending stops halfway, name the packages that are left in Only. A version that is already public is skipped, but one that waits for approval is refused.
+
+## Using the packages
+
+Replace archive addresses with exact versions and commit the lockfile, one pull request per game. Run that game's own checks. Compare `dist.integrity` on npm with the archive in the GitHub Release. Games with an age limit for new versions wait it out or allow `@gumlark` packages by name.
+
+## When a version is bad
+
+Go back to the last good exact version in each game, together with its lockfile. [Deprecate](https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions) the bad version, move `latest` back with `npm dist-tag add <name>@<version> latest`, and ship the fix as a new version. Moving `latest` doesn't change games that pin a version.

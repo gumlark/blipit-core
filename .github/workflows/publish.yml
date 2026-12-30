@@ -1,0 +1,61 @@
+name: Put a release up for approval on npm
+# npm accepts this workflow by its file name. Renaming it breaks releases, see docs/npm.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of an existing GitHub Release, e.g. 0.12.0
+        type: string
+        required: true
+      stage:
+        description: Send the archives to npm, where a maintainer approves them
+        type: boolean
+        default: false
+      only:
+        description: After a failure, the packages still to send, e.g. tv,saves
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: blipit-npm
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Check the archives without sending them
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/npm-stage.mjs "$VERSION"
+  stage:
+    needs: check
+    if: inputs.stage && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Put the archives up for approval
+        env:
+          VERSION: ${{ inputs.version }}
+          ONLY: ${{ inputs.only }}
+        run: node scripts/npm-stage.mjs "$VERSION" --stage ${ONLY:+"--only=$ONLY"}

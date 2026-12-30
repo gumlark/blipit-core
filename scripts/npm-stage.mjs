@@ -46,6 +46,14 @@ function published(name) {
   }
 }
 
+function signedIn() {
+  try {
+    return npm("whoami").trim();
+  } catch {
+    throw new Error("Nothing was sent. Sign in with `npm login` first.");
+  }
+}
+
 try {
   const [major, minor] = npm("--version").trim().split(".").map(Number);
   assert.ok(major > 11 || (major === 11 && minor >= 15), "This needs npm 11.15 or newer");
@@ -76,7 +84,7 @@ try {
 
   if (!stage) console.log(`Checked. Nothing was sent. ${waiting.length} would go to npm.`);
   else {
-    if (!process.env.GITHUB_ACTIONS) console.log("Signed in to npm as " + npm("whoami").trim());
+    if (!process.env.GITHUB_ACTIONS) console.log("Signed in to npm as " + signedIn());
     for (const file of waiting) {
       // Without --tag, npm refuses to move "latest" back to an older version.
       npm(`stage publish ./${file} --access public --ignore-scripts`, "inherit");

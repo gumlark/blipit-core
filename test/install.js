@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { verifyBundles } from "./bundles.js";
+import { checkArchive, names } from "../scripts/archives.mjs";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -41,6 +42,7 @@ try {
     "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
   ]);
+  for (const name of names) checkArchive(cwd, name, packages[0].version);
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
   npm(
     cwd,

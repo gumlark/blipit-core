@@ -1,13 +1,18 @@
 {
   "name": "@gumlark/blipit-components",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Shared BlipIt brand, game navigation, footer, sport card and theming for static and React apps",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gumlark/blipit-core.git"
+    "url": "git+https://github.com/gumlark/blipit-core.git",
+    "directory": "packages/components"
+  },
+  "homepage": "https://github.com/gumlark/blipit-core/tree/main/packages/components#readme",
+  "bugs": {
+    "url": "https://github.com/gumlark/blipit-core/issues"
   },
   "exports": {
     ".": {

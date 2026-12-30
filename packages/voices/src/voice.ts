@@ -132,8 +132,19 @@ export const createRecordedVoice = (
 
   const decode = async (url: string, node: AudioNode) => {
     const bytes = await load(url);
-    // Decoding empties the buffer it is given. A call may be wanted again.
-    return bytes ? { bytes, audio: await node.context.decodeAudioData(bytes.slice(0)) } : null;
+    if (!bytes) return null;
+    try {
+      // Decoding empties the buffer it is given. A call may be wanted again.
+      return { bytes, audio: await node.context.decodeAudioData(bytes.slice(0)) };
+    } catch {
+      // A broken file: the writer picks others from here on. A sound system that was closed in the
+      // meantime says nothing about the file.
+      if (node.context.state !== "closed") {
+        files.delete(url);
+        void library.lost(url, true);
+      }
+      return null;
+    }
   };
 
   /** Prepare every sentence before the first word goes on air. Always reserve time
@@ -148,14 +159,7 @@ export const createRecordedVoice = (
         const take = { url: next ?? original };
         planned.set(original, take);
         if (next) {
-          const clip = await inTime(
-            decode(next, node).catch(() => {
-              void library.lost(next, true);
-              return null;
-            }),
-            Math.min(250, line.within / 2),
-            signal,
-          );
+          const clip = await inTime(decode(next, node), Math.min(250, line.within / 2), signal);
           if (clip) return { original, previous, take, ...clip };
           if (signal.aborted || silenced()) return null;
           take.url = original;

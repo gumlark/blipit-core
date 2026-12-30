@@ -125,6 +125,7 @@ const speaker = () => {
   const played = vi.fn();
   const param = { value: 1, setTargetAtTime: vi.fn(), cancelScheduledValues: vi.fn() };
   const context = {
+    state: "running",
     currentTime: 0,
     decodeAudioData: async (bytes: ArrayBuffer) => ({
       duration: 1,
@@ -542,6 +543,23 @@ describe("a game spoken from recordings", () => {
     expect(says(recordings, "Foul ball.")).toBe(true);
     engine.dispose();
   });
+
+  it.each(["running", "closed"])(
+    "gives up a recording that can't be decoded, unless the sound was closed (%s)",
+    async (state) => {
+      const library = await open();
+      const node = speaker().output();
+      Object.assign(node.context, { state });
+      vi.spyOn(node.context, "decodeAudioData").mockRejectedValueOnce(new Error("bad audio"));
+      const engine = createRecordedVoice(library, () => node);
+      const words = "Oh and one.";
+      const line = said(words, library.find("play_by_play", words));
+      expect(await engine.speak(line, never())).toBe(false);
+      expect(says(library, words)).toBe(state === "closed");
+      expect(says(library, "Foul ball.")).toBe(true);
+      engine.dispose();
+    },
+  );
 
   it("drops a call that would come too late, and never says half of one", async () => {
     vi.useFakeTimers();

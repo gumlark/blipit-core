@@ -64,7 +64,7 @@ test("Nx cuts only public packages and prepends changes since the shared tag", (
   git("config", "tag.gpgsign", "false");
   git("remote", "add", "origin", "https://github.com/gumlark/blipit-core.git");
   writeFileSync(join(cwd, "CHANGELOG.md"), "# Changelog\n\n## Previous notes\n");
-  git("add", ".");
+  git("add", "packages", "CHANGELOG.md", "package.json", "package-lock.json");
   git("commit", "-qm", "Old change");
   assert.throws(() => run("custom"), /Choose patch/);
   const stale = structuredClone(lock);
@@ -72,7 +72,11 @@ test("Nx cuts only public packages and prepends changes since the shared tag", (
   write("package-lock.json", stale);
   assert.throws(() => run("minor"), /Stale lockfile/);
   write("package-lock.json", lock);
+  write("packages/internal/package.json", { ...local, private: false });
+  assert.throws(() => run("minor"), /Update the release list/);
+  write("packages/internal/package.json", local);
   assert.throws(() => run("minor"), /merge-base/);
+  assert.equal(git("diff", "--name-only"), "");
   git("tag", "v" + current);
   git("commit", "--allow-empty", "-qm", "Improve controls (#23)");
   git("commit", "--allow-empty", "-qm", "fix: handle saves");

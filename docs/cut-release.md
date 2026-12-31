@@ -1,14 +1,17 @@
 # Cut a release
 
-From Actions, open **Cut release** on main. Choose patch for a fix, minor for a feature or major for a breaking change. For example, from 1.2.3 the choices produce 1.2.4, 1.3.0 or 2.0.0. The workflow opens a draft PR updating six manifests and their lockfile entries. It needs no npm login or new secret.
+From Actions, open **Cut release** on main and choose patch, minor or major. Starting from 0.12.0, those choices produce 0.12.1, 0.13.0 and 1.0.0 respectively. This workflow opens a draft PR. It never tags, publishes or stages packages.
 
-Review the seven files. Confirm the usual quality, browser and archive checks run against the PR head. GitHub may require approval of workflows for an Actions-created PR. If checks are absent, close and reopen the PR as a maintainer to trigger them. Require green checks and human review before merging. Then follow [Build and release](ci.md#build-and-release) with the merged version and retain the separate [npm approval](npm.md).
+## Review the draft
 
-The workflow stops on version drift, a moved main, an open release PR or an existing branch or tag for the target version. Review existing work before retrying. If repository policy prevents Actions from opening a PR, a maintainer can open a draft from the pushed release branch. If main has changed in the meantime, verify the version again. The workflow never replaces an existing branch, tags, publishes or stages packages.
+Review eight files. The six public manifests and their six lockfile entries must move together. The eighth file, CHANGELOG.md, contains one shared entry for the release. Check the new section against merged PRs, edit the wording and add migration notes where needed. Approve workflows on the PR when GitHub prompts you. Require green quality, consumer archive and browser checks plus human review before merging.
 
-Only the six names in `scripts/archives.mjs` participate. Extra workspaces must explicitly declare `private: true`. Their versions stay independent. An unexpected public package or a missing or private release package blocks the cut.
-## Nx Release migration plan
+After merge, follow [Build and release](ci.md#build-and-release) with the merged version. Only **Put a release up for approval on npm** in [publish.yml](../.github/workflows/publish.yml) stages the verified GitHub Release archives through the trusted workflow. Keep the separate [npm approval](npm.md). Avoid running the combined Nx release or publish command.
 
-Keep the manual bump choice. Use the pinned [Nx Release API](https://nx.dev/docs/guides/nx-release/programmatic-api) for fixed versioning and a shared CHANGELOG.md from the current v-prefixed tag. Include ordinary squash titles. Verify that private workspaces, unrelated lock entries and previous history stay intact. Review the generated changes in the draft PR.
+## How preparation works
 
-Retain the [npm staged publishing](https://docs.npmjs.com/staged-publishing/) boundary. Only the registered publish.yml job can request OIDC access to stage checked GitHub Release archives. No Nx direct publishing, new credentials, automatic tags or release dispatch.
+The workflow fetches full history and installs locked dependencies with lifecycle scripts disabled. It calls the [Nx Release version and changelog APIs](https://nx.dev/docs/guides/nx-release/programmatic-api) with a fixed group from `scripts/archives.mjs`. Extra workspaces must declare `private: true` and keep their independent versions. The script limits lockfile updates to the six version fields to avoid unrelated dependency changes.
+
+The current shared version must have a reachable Git tag such as `v0.12.0`. Complete the preceding GitHub Release before cutting the next version. Nx creates CHANGELOG.md on the first cut and prepends later entries. The range starts after that tag and ends at the checked-out main commit. Ordinary squash titles appear under Changes. Conventional feature and fix commits use their own headings. Review the notes for omitted maintenance changes.
+
+The workflow stops on manifest or lock drift, an unexpected public package, a moved main, an open release PR or an existing branch or tag for the target version. Review existing work before retrying. If GitHub prevents Actions from opening a PR, a maintainer can open a draft from the pushed release branch after verifying the version and base.

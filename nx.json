@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "neverConnectToCloud": true,
+  "analytics": false,
+  "parallel": 2,
+  "defaultBase": "origin/main",
+  "namedInputs": {
+    "shared": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/tsconfig.json",
+      "{workspaceRoot}/nx.json",
+      "{workspaceRoot}/scripts/**/*",
+      "{workspaceRoot}/test/**/*",
+      "{workspaceRoot}/.gitignore"
+    ],
+    "default": [
+      "{projectRoot}/**/*",
+      "shared",
+      {
+        "runtime": "node -p \"[process.version,process.platform,process.arch].join('-')\""
+      }
+    ]
+  },
+  "targetDefaults": {
+    "build": {
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "typecheck": {
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "cache": false
+    }
+  }
+}

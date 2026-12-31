@@ -1,6 +1,6 @@
 import config, { node, browser } from "@gumlark/blipit-config/eslint";
 export default [
-  { ignores: ["storybook-static/**"] },
+  { ignores: ["storybook-static/**", ".nx/**"] },
   ...config,
   node,
   { ...browser, files: ["packages/components/react.js"] },

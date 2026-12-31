@@ -27,7 +27,7 @@ try {
     npm(
       process.cwd(),
       "pack",
-      "--workspaces",
+      ...names.map((name) => "--workspace=@gumlark/blipit-" + name),
       "--pack-destination",
       cwd,
       "--json",

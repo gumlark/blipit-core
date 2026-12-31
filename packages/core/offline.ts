@@ -1,3 +1,9 @@
+import {
+  ANALYTICS_CAPTURE_ENDPOINT,
+  eventUuidv7,
+  V1CaptureSender,
+  serializeBuiltV1Event,
+} from "@posthog/core/capture-v1";
 import { createAnalytics, type AnalyticsEvent, type Track } from "@gumlark/blipit-core/analytics";
 
 type Game = "legends" | "dynasty";
@@ -6,6 +12,7 @@ type Options = { app: Game; token: string; grant: () => Grant | undefined };
 type Row = {
   event: AnalyticsEvent<Game>;
   uuid: string;
+  requestId: string;
   time: number;
   attempts: number;
   next: number;
@@ -24,7 +31,8 @@ function validate(app: Game, row: Row, now: number): Row | undefined {
     !row ||
     row.event?.app !== app ||
     typeof row.uuid !== "string" ||
-    !uuid4.test(row.uuid) ||
+    !uuid7.test(row.uuid) ||
+    !uuid4.test(row.requestId) ||
     !Number.isSafeInteger(row.time) ||
     row.time > now ||
     now - row.time >= DAY ||
@@ -40,7 +48,14 @@ function validate(app: Game, row: Row, now: number): Row | undefined {
     app,
     enabled: () => true,
     send(event) {
-      valid = { event, uuid: row.uuid, time: row.time, attempts: row.attempts, next: row.next };
+      valid = {
+        event,
+        uuid: row.uuid,
+        requestId: row.requestId,
+        time: row.time,
+        attempts: row.attempts,
+        next: row.next,
+      };
     },
   })(row.event.name, row.event.details);
   return valid;
@@ -207,30 +222,72 @@ export function createOfflineQueue({ app, token, grant }: Options) {
         inflight = ctrl;
         const timeout = setTimeout(() => ctrl.abort(), 8000);
         let accepted = false;
+        let terminal = false;
+        let delay = 0;
         try {
-          const response = await fetch("https://e.gumlark.com/i/v0/e/", {
-            method: "POST",
-            credentials: "omit",
-            referrerPolicy: "no-referrer",
-            redirect: "error",
-            signal: ctrl.signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              api_key: token,
-              uuid: first.uuid,
-              event: first.event.name,
-              timestamp: new Date(first.time).toISOString(),
-              properties: {
-                ...first.event.details,
-                app,
-                environment: "production",
-                distinct_id: id.split("@")[0],
-                $geoip_disable: true,
-                $process_person_profile: false,
+          const sender = new V1CaptureSender(
+            {
+              host: "https://e.gumlark.com",
+              path: ANALYTICS_CAPTURE_ENDPOINT,
+              projectToken: token,
+              libraryId: "blipit-core",
+              libraryVersion: "1",
+              historicalMigration: false,
+              compression: "none",
+              requestTimeoutMs: 8000,
+              maxRetries: 0,
+            },
+            {
+              fetch: async (url, options) => {
+                if (
+                  !active() ||
+                  !navigator.onLine ||
+                  ctrl.signal.aborted ||
+                  url !== "https://e.gumlark.com" + ANALYTICS_CAPTURE_ENDPOINT ||
+                  typeof options.body !== "string"
+                )
+                  throw Error("Delivery unavailable");
+                return fetch(url, {
+                  ...options,
+                  body: options.body,
+                  credentials: "omit",
+                  referrerPolicy: "no-referrer",
+                  redirect: "error",
+                });
               },
-            }),
+              onError: () => {
+                terminal = true;
+              },
+            },
+          );
+          const event = serializeBuiltV1Event({
+            uuid: first.uuid,
+            event: first.event.name,
+            distinct_id: id.split("@")[0],
+            timestamp: new Date(first.time).toISOString(),
+            options: { process_person_profile: false, disable_skew_correction: true },
+            properties: {
+              ...first.event.details,
+              app,
+              environment: "production",
+              $geoip_disable: true,
+            },
           });
-          accepted = response.ok;
+          await sender.send([event], {
+            signal: ctrl.signal,
+            keepUnsent: true,
+            retryOf: {
+              requestId: first.requestId,
+              createdAt: new Date(first.time).toISOString(),
+              attempt: first.attempts,
+            },
+            onAccepted: (count) => {
+              accepted = count === 1;
+            },
+            onDeferred: ({ retryAfterMs }) => {
+              delay = retryAfterMs ?? 0;
+            },
+          });
         } catch {
           /* A response can be lost after ingestion. Reuse the event UUID. */
         } finally {
@@ -238,11 +295,11 @@ export function createOfflineQueue({ app, token, grant }: Options) {
           inflight = undefined;
         }
         if (!active()) return false;
-        if (accepted || ++first.attempts >= 6) {
+        if (accepted || terminal || ++first.attempts >= 6) {
           rows.shift();
           again = rows.length > 0;
         } else {
-          first.next = Date.now() + Math.min(60000 * 2 ** (first.attempts - 1), 3600000);
+          first.next = Date.now() + Math.max(delay, 60000 * 2 ** (first.attempts - 1));
           later(Math.min(first.next, first.time + DAY) - Date.now());
         }
       }
@@ -302,7 +359,14 @@ export function createOfflineQueue({ app, token, grant }: Options) {
     app,
     enabled: () => !!current() && !navigator.onLine && pending < limit,
     send(event) {
-      const row = { event, time: Date.now(), uuid: crypto.randomUUID(), attempts: 0, next: 0 };
+      const row = {
+        event,
+        time: Date.now(),
+        uuid: eventUuidv7(),
+        requestId: crypto.randomUUID(),
+        attempts: 0,
+        next: 0,
+      };
       pending++;
       return run(row).finally(() => {
         pending--;

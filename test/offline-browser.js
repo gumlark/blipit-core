@@ -15,7 +15,8 @@ export async function checkOffline(browser) {
     })
   ).outputFiles[0].text;
   const ctx = await browser.newContext({ serviceWorkers: "block" });
-  const requests = [],
+  const attempts = [],
+    requests = [],
     unexpected = [];
   let fail = true;
   const base = "https://legends.blipit.net/";
@@ -23,20 +24,30 @@ export async function checkOffline(browser) {
     const req = r.request();
     if (req.url() === base)
       return r.fulfill({ contentType: "text/html", body: "<title>offline</title>" });
-    if (req.url() === "https://e.gumlark.com/i/v0/e/") {
+    if (req.url() === "https://e.gumlark.com/i/v1/analytics/events") {
       const headers = {
         "access-control-allow-origin": "*",
-        "access-control-allow-headers": "content-type",
+        "access-control-allow-headers":
+          req.headers()["access-control-request-headers"] ?? "content-type",
         "access-control-allow-methods": "POST",
       };
       if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
       assert.equal(req.headers().referer, undefined);
-      requests.push(req.postDataJSON());
+      assert.equal(req.headers().authorization, "Bearer phc_fixture");
+      const { batch, created_at } = req.postDataJSON();
+      attempts.push({
+        created_at,
+        id: req.headers()["posthog-request-id"],
+        attempt: req.headers()["posthog-attempt"],
+        when: req.headers()["posthog-request-timestamp"],
+      });
+      assert.equal(batch.length, 1);
+      requests.push(batch[0]);
       if (fail) {
         fail = false;
         return r.abort("failed");
       }
-      return r.fulfill({ json: { status: 1 }, headers });
+      return r.fulfill({ json: { results: { [batch[0].uuid]: { result: "ok" } } }, headers });
     }
     unexpected.push(req.url());
     return r.abort();
@@ -102,8 +113,18 @@ export async function checkOffline(browser) {
       ["screen_viewed", "screen_viewed", "link_clicked"],
     );
     assert.deepEqual(requests[0], requests[1]);
+    assert.ok(attempts[0].id);
+    assert.equal(attempts[0].id, attempts[1].id);
+    assert.equal(attempts[0].created_at, attempts[1].created_at);
+    assert.notEqual(attempts[0].when, attempts[1].when);
+    assert.deepEqual(
+      attempts.map((a) => a.attempt),
+      ["1", "2", "1"],
+    );
     assert.equal(requests[0].timestamp, "2026-01-01T23:59:45.000Z");
-    assert.equal(requests[0].properties.distinct_id, id);
+    assert.equal(requests[0].distinct_id, id);
+    assert.equal(requests[0].options.process_person_profile, false);
+    assert.equal(requests[0].options.disable_skew_correction, true);
     assert.notEqual(requests[1].uuid, requests[2].uuid);
     assert.doesNotMatch(JSON.stringify(requests), /private|session_id|\$snapshot|\$set/);
     await second.close();

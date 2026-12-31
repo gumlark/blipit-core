@@ -14,7 +14,7 @@ Only a host with an active affirmative grant covering local analytics storage ma
 
 ## Browser integration
 
-Import `createOfflineQueue` from `@gumlark/blipit-core/offline` after host eligibility has been established. Use only for production games with a reviewed offline grant. The chooser, previews and test tabs stay out. Keep recording separate.
+Install the optional peer `@posthog/core` (tested with 1.74.6). Import `createOfflineQueue` from `@gumlark/blipit-core/offline` after host eligibility has been established. Use only for production games with a reviewed offline grant. The chooser, previews and test tabs stay out. Keep recording separate.
 
 ```ts
 const queue = createOfflineQueue({
@@ -40,4 +40,10 @@ Read consent independently of connectivity. A recording OK alone does not grant 
 
 One IndexedDB record per game holds at most 100 validated events and 32 KiB of plaintext plus encryption overhead. Each row holds a random event UUID, occurrence time, fixed fields and retry state. Web Crypto binds the record to the current ID and grant expiry. This avoids storing a second ID. Same-origin scripts with cookie access are still trusted. No migration, cross-origin copying or session replay. A closed browser cannot run cleanup, so expired data is dropped at the next check. Storage failures can lose events.
 
-Same-origin tabs serialize with Web Locks. Six attempts per event at most under normal storage operation, one at a time, eight seconds per request, exponential delays starting at one minute. A failed response blocks younger events until retry or discard. Only this queue uses the [capture API](https://posthog.com/docs/api/capture) via the studio proxy. An HTTP success acknowledges transport only. [Event deduplication](https://posthog.com/docs/data/events#event-deduplication) is eventual. A crash after transmission can repeat a request with the same UUID, name, ID and original timestamp. Never rely on exactly-once delivery. No SDK retry switch is changed.
+Same-origin tabs serialize with Web Locks. Six attempts per event at most under normal storage operation, one at a time, eight seconds per request, exponential delays starting at one minute. A failed response blocks younger events until retry or discard. The official SDK’s public `@posthog/core/capture-v1` sender serializes the event, checks its result and calls onAccepted. It owns no retries. The browser transport enforces the exact studio proxy endpoint, omits credentials and referrers and refuses redirects. Verify proxy CORS, SDK headers and the /i/v1/analytics/events route before activation. No direct ingestion fallback. Acceptance cannot guarantee the event will appear in reports. [Event deduplication](https://posthog.com/docs/data/events#event-deduplication) is eventual. A crash after transmission can repeat a request with the same UUID, name, ID and original timestamp. Never rely on exactly-once delivery. No SDK retry switch is changed.
+
+## Proxy verification
+
+The [Capture V1 protocol](https://posthog.com/docs/api/capture-v1) uses the same event UUIDv7, request UUID, occurrence timestamp and batch creation time on retry. The attempt increases and the request timestamp advances. No clock skew adjustment or profile mutation. The SDK checks the response results map by event UUID. A terminal drop ends retries. Network failures and retryable responses respect backoff and Retry-After.
+
+On December 31, 2026, a read-only OPTIONS check from both Legends production origins allowed POST and OPTIONS without a redirect at the path above, with Authorization, Content-Type, PostHog-Sdk-Info, PostHog-Request-Id, PostHog-Attempt and PostHog-Request-Timestamp. It sent no token, cookie or event. This confirms preflight only. Browser tests intercept all requests and check the body and acknowledgement.

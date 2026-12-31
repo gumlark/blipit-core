@@ -141,7 +141,17 @@ function split(list, names) {
   };
 }
 
-export async function makePacks({ from, to, game, version, names, license }) {
+export async function makePacks({
+  from,
+  to,
+  game,
+  version,
+  names,
+  license,
+  releaseBaseball = false,
+}) {
+  if (releaseBaseball && (game !== "baseball" || license !== "GPL-3.0-only"))
+    throw new Error("Only the approved GPL baseball packs can be released");
   if (!license) throw new Error("Give the license of the recordings, or UNLICENSED");
   const [source, target] = [pathOf(from), pathOf(to)];
   const list = checked(await readJson(join(source, "manifest.json")), source);
@@ -174,7 +184,7 @@ export async function makePacks({ from, to, game, version, names, license }) {
       author: "Gumlark <hello@gumlark.com>",
       license,
       // Recording terms and permission to publish are separate decisions.
-      private: true,
+      ...(!releaseBaseball && { private: true }),
       repository: { type: "git", url: "git+https://github.com/gumlark/blipit-core.git" },
       exports: { ".": "./index.js", "./voices.json": "./voices.json" },
       files: ["index.js", "voices.json", "audio"],

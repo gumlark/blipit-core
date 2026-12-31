@@ -1,7 +1,9 @@
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
+import { archiveName, baseballNames, checkArchive } from "../scripts/archives.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { copyVoices, makePacks, mergeManifests } from "@gumlark/blipit-voices/build";
@@ -89,6 +91,45 @@ test("choosing recording terms does not make any pack publishable", () =>
         await readFile(join(place, "README.md"), "utf8"),
         /License of the recordings: GPL-3.0-only/,
       );
+    }
+  }));
+test("only an explicit GPL baseball release prepares public pack manifests", () =>
+  inFolder(async ({ options }) => {
+    const release = { ...options, releaseBaseball: true };
+    await assert.rejects(makePacks(release), /approved GPL baseball/);
+    await assert.rejects(
+      makePacks({ ...release, game: "hockey", license: "GPL-3.0-only" }),
+      /approved GPL baseball/,
+    );
+    await makePacks({ ...release, license: "GPL-3.0-only" });
+    for (const place of places(options.to)) {
+      const pkg = JSON.parse(await readFile(join(place, "package.json"), "utf8"));
+      assert.equal(pkg.private, undefined);
+      assert.equal(pkg.license, "GPL-3.0-only");
+      assert.equal(pkg.scripts, undefined);
+      const name = pkg.name.slice("@gumlark/blipit-".length);
+      assert.ok(baseballNames.includes(name));
+      const file = archiveName(name, pkg.version);
+      const cwd = join(place, "test-archive");
+      await mkdir(cwd);
+      await cp(place + "/audio", join(cwd, "package/audio"), { recursive: true });
+      for (const f of ["package.json", "index.js", "voices.json", "README.md", "LICENSE"])
+        await cp(join(place, f), join(cwd, "package", f));
+      const paths = [
+        "package.json",
+        "index.js",
+        "voices.json",
+        "README.md",
+        "LICENSE",
+        ...(await readdir(join(place, "audio"))).map((f) => "audio/" + f),
+      ];
+      const pack = () =>
+        execFileSync("tar", ["-czf", file, ...paths.map((f) => "package/" + f)], { cwd });
+      pack();
+      checkArchive(cwd, name, pkg.version);
+      await writeFile(join(cwd, "package/index.js"), "unexpected code");
+      pack();
+      assert.throws(() => checkArchive(cwd, name, pkg.version));
     }
   }));
 test("a pack with a missing or a changed file stops the build before anything is copied", () =>

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { verifyBundles } from "./bundles.js";
-import { checkArchive, names, unreleased } from "../scripts/archives.mjs";
+import { checkArchive, names } from "../scripts/archives.mjs";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -27,7 +27,7 @@ try {
     npm(
       process.cwd(),
       "pack",
-      ...[...names, ...unreleased].map((name) => "--workspace=@gumlark/blipit-" + name),
+      ...names.map((name) => "--workspace=@gumlark/blipit-" + name),
       "--pack-destination",
       cwd,
       "--json",
@@ -44,12 +44,6 @@ try {
     "@gumlark/blipit-voices",
   ]);
   for (const name of names) checkArchive(cwd, name, packages[0].version);
-  // A private workspace does not advance with the six public packages.
-  for (const name of unreleased) {
-    const pkg = JSON.parse(readFileSync(join("packages", name, "package.json"), "utf8"));
-    assert.equal(pkg.private, true);
-    checkArchive(cwd, name, pkg.version);
-  }
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
   npm(
     cwd,

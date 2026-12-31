@@ -1,4 +1,4 @@
-// Puts the six archives of a GitHub Release up for approval on npm. See docs/npm.md.
+// Puts the seven archives of a GitHub Release up for approval on npm. See docs/npm.md.
 //   node scripts/npm-stage.mjs 0.11.1                    checks them and sends nothing
 //   node scripts/npm-stage.mjs 0.11.1 --stage            puts them up for approval
 //   node scripts/npm-stage.mjs 0.11.1 --stage --only=tv  continues after a failure
@@ -8,13 +8,16 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { archiveName, checkArchive, names } from "./archives.mjs";
+import { archiveName, baseballNames, checkArchive, names as sharedNames } from "./archives.mjs";
 
 const [version, ...options] = process.argv.slice(2);
 assert.match(version ?? "", /^\d+\.\d+\.\d+$/, "Give the version, such as 0.11.1");
+const baseball = options.includes("--baseball");
+const names = baseball ? baseballNames : sharedNames;
 let stage = false;
 let chosen = names;
 for (const option of options) {
+  if (option === "--baseball") continue;
   if (option === "--stage") stage = true;
   else if (option.startsWith("--only=")) chosen = option.slice(7).split(",");
   else throw new Error("Unknown option " + option);
@@ -22,7 +25,7 @@ for (const option of options) {
 for (const name of chosen) assert.ok(names.includes(name), "Unknown package " + name);
 
 const digest = (bytes, algorithm, encoding) => createHash(algorithm).update(bytes).digest(encoding);
-const release = `https://github.com/gumlark/blipit-core/releases/download/v${version}/`;
+const release = `https://github.com/gumlark/blipit-core/releases/download/${baseball ? "voices-baseball-" : ""}v${version}/`;
 async function download(file) {
   const response = await fetch(release + file);
   if (!response.ok) throw new Error(`${file} is not in the GitHub Release (${response.status})`);
@@ -66,6 +69,7 @@ try {
     const file = archiveName(name, version);
     const bytes = await download(file);
     assert.ok(sums.includes(`${digest(bytes, "sha256", "hex")}  ${file}`), "Wrong sum: " + file);
+    if (baseball) assert.ok(bytes.length < 50 * 1024 * 1024, "Recording pack too large");
     writeFileSync(join(dir, file), bytes);
     const files = checkArchive(dir, name, version);
     console.log(`✓ ${file}: ${files.length} files, ${Math.ceil(bytes.length / 1024)} KB`);

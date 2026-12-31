@@ -30,7 +30,7 @@ The original window opens the paired /recover page on a user gesture. A receiver
 
 ## Releases
 
-Bump all six package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Then [put the same archives up for approval on npm](https://github.com/gumlark/blipit-core/blob/main/docs/npm.md). Pin exact versions in consumers and commit lockfiles.
+Bump all seven package versions together. After the reviewed change lands on main, run [Release BlipIt packages](https://github.com/gumlark/blipit-core/actions/workflows/release.yml) with the exact version. The default rehearsal builds and tests all archives. Enable Publish to create a GitHub Release and verify SHA256SUMS. Then [put the same archives up for approval on npm](https://github.com/gumlark/blipit-core/blob/main/docs/npm.md). Pin exact versions in consumers and commit lockfiles.
 
 Licensed under GPL-3.0-only. See LICENSE.
 
@@ -53,15 +53,15 @@ Include the exported theme.css once. Use renderBrand for the same crest and name
 
 ## Packages
 
-Each [release](https://github.com/gumlark/blipit-core/releases) contains the six public packages as archives. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
+Each [release](https://github.com/gumlark/blipit-core/releases) contains the seven public packages as archives. Install only the packages needed in a given project. [The Core package](packages/core) stays free of React and development tools.
 
 - [@gumlark/blipit-core](packages/core) contains the sport directory and portable progress. Use the /progress entry for games that want only the data APIs. Version 0.3 static UI imports still work through a compatibility build.
 - [@gumlark/blipit-components](packages/components) contains the React header, footer and brand, static sport card and theme tokens. It includes the [BlipIt mustache](packages/components/brand/mustache.svg), [wordmark](packages/components/brand/wordmark.svg) and [favicon](packages/components/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
-- [@gumlark/blipit-voices](packages/voices) finds, plays and saves the recorded announcers, whose voices are made by AI, and holds the shared names of players. It isn't released yet: `unreleased` in scripts/archives.mjs keeps it out of releases.
+- [@gumlark/blipit-voices](packages/voices) finds, plays and saves the recorded announcers, whose voices are made by AI, and holds the shared names of players. The recordings ship separately.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
-Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. The workflow publishes the six checked archives together.
+Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. The workflow publishes the seven checked archives together.
 
 CI also installs each tarball in a temporary project and runs Chromium UI tests. For the same checks locally, run `npm run test:install`, `npx playwright install chromium` and `npm run test:browser` after `npm run check`. The private workspace root is never packaged.
 

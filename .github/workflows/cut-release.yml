@@ -52,8 +52,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- packages/*/package.json package-lock.json CHANGELOG.md
           git diff --cached --check
-          test "$(git diff --cached --name-only | wc -l)" -eq 8
-          git commit -m "Prepare all six BlipIt packages for $VERSION"
+          test "$(git diff --cached --name-only | wc -l)" -eq 9
+          git commit -m "Prepare all seven BlipIt packages for $VERSION"
           remote=(git -c 'credential.helper=!gh auth git-credential')
           refs=$("${remote[@]}" ls-remote origin refs/heads/main "refs/heads/$branch" "refs/tags/v$VERSION")
           if [[ "$refs" != "$GITHUB_SHA"$'\t'refs/heads/main ]]; then
@@ -62,4 +62,4 @@ jobs:
           fi
           "${remote[@]}" push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
           gh pr create --draft --base main --head "$branch" --title "Prepare BlipIt $VERSION" \
-            --body "Updates the six workspace versions, lockfile and shared changelog. Review the diff and require green quality, archive and browser checks before merge. After merge, follow docs/ci.md to release $VERSION. Nothing has been published."
+            --body "Updates the seven workspace versions, lockfile and shared changelog. Review the diff and require green quality, archive and browser checks before merge. After merge, follow docs/ci.md to release $VERSION. Nothing has been published."

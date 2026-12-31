@@ -40,6 +40,8 @@ export function makePacks(options: {
   version: string;
   /** Last names. */
   names: readonly string[];
-  /** The license of the recordings, as npm writes it. All generated packs stay private. */
+  /** The license of the recordings, as npm writes it. Packs default to private. */
   license: string;
+  /** Prepare the approved GPL baseball recordings for a separate release. */
+  releaseBaseball?: boolean;
 }): Promise<PackInfo[]>;

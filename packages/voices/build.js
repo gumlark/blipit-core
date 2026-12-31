@@ -2,7 +2,7 @@
 import { copyFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isManifest, isStem, SPEAKERS } from "./dist/manifest.js";
+import { isManifest, isStem, SPEAKERS, starterOf } from "./dist/manifest.js";
 import { keyOf } from "./dist/words.js";
 
 const AI_NOTE =
@@ -104,6 +104,7 @@ export async function copyVoices({ packs, to, allowFewer = false }) {
     await copyFile(path, part);
     await rename(part, join(target, `${stem}.mp3`));
   }
+  await writeFile(join(target, "starter.json"), JSON.stringify(starterOf(merged)) + "\n");
   await writeFile(join(target, "manifest.json"), JSON.stringify(merged) + "\n");
   const unused = (await readdir(target)).filter(
     (file) => file.endsWith(".mp3") && !sources.has(file.slice(0, -4)),

@@ -19,6 +19,17 @@ export interface VoiceManifest {
   names?: string[];
 }
 
+/** Keep the starter independent of new names and alternate takes. */
+export function starterOf({ styles, clips, names }: VoiceManifest): VoiceManifest {
+  const rare = new Set(names);
+  const common = (calls: Record<string, string>) =>
+    Object.fromEntries(Object.entries(calls).filter(([, stem]) => !rare.has(stem)));
+  return {
+    styles,
+    clips: { play_by_play: common(clips.play_by_play), color: common(clips.color) },
+  };
+}
+
 /** Also keeps a list from pointing outside its folder. */
 export const isStem = (value: unknown): value is string =>
   typeof value === "string" && /^[a-zA-Z0-9_-]+$/.test(value);

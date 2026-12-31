@@ -121,13 +121,28 @@ export const createRecordedVoice = (
   const keepTheRest = async () => {
     if (allSaved || saving || ++heard < LINES_BEFORE_SAVING || !saved.canDownload()) return;
     saving = true;
-    const known = library.all();
-    const listText = library.listText() ?? "";
-    const starter = known.filter((url) => !library.isName(url));
-    allSaved = await saved
-      .fill({ starter, list: library.list, listText, known, names }, quiet)
-      .catch(() => false);
-    saving = false;
+    try {
+      if (!library.isComplete()) await library.ready();
+      const known = library.all();
+      const listText = library.listText();
+      const starter = known.filter((url) => !library.isName(url));
+      allSaved = await saved
+        .fill(
+          {
+            starter,
+            starterList: library.starterList,
+            starterText: library.starterText(),
+            list: library.list,
+            listText,
+            known,
+            names,
+          },
+          quiet,
+        )
+        .catch(() => false);
+    } finally {
+      saving = false;
+    }
   };
 
   const decode = async (url: string, node: AudioNode) => {

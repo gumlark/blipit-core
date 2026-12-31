@@ -54,6 +54,10 @@ test("packs put back together are the same folder of recordings", () =>
     await writeFile(join(to, "zz.mp3"), "old");
     const first = await copyVoices({ packs: places(options.to), to });
     assert.equal(first.copied, 6);
+    assert.deepEqual(JSON.parse(await readFile(join(to, "starter.json"), "utf8")), {
+      styles: list.styles,
+      clips: { play_by_play: { "home run": "a3" }, color: list.clips.color },
+    });
     assert.deepEqual(first.unused, ["zz.mp3"]);
     const merged = JSON.parse(await readFile(join(to, "manifest.json"), "utf8"));
     assert.deepEqual({ ...merged, names: merged.names.sort() }, { format: 1, ...list });

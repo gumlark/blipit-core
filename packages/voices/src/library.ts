@@ -1,5 +1,5 @@
 import type { Speaker, VoiceManifest } from "./manifest.js";
-import { isManifest, isStem, SPEAKERS } from "./manifest.js";
+import { isManifest, isStem, SPEAKERS, starterOf } from "./manifest.js";
 import { keyOf, sentencesOf } from "./words.js";
 
 export interface VoiceLibrary {
@@ -15,6 +15,9 @@ export interface VoiceLibrary {
   isName(url: string): boolean;
   /** The address of the list. */
   readonly list: string;
+  readonly starterList: string;
+  isComplete(): boolean;
+  starterText(): string;
   /** The list as it was fetched, or null before. */
   listText(): string | null;
   /** Fetches the list the first time. Resolves once known whether there are recordings. */
@@ -53,19 +56,28 @@ export const createVoiceLibrary = (
   const extras = new Set<string>();
   const address = (stem: string) => `${baseUrl}${stem}.mp3`;
   const list = `${baseUrl}manifest.json`;
+  const starterList = baseUrl + "starter.json";
   const all = () => [...originals, ...extras];
 
   const offerSavedOnly = async () => {
-    if (saved) return;
-    const found = await savedOf(all());
+    const current = manifest;
+    const found = await savedOf(all()).catch(() => new Set<string>());
     // The network may have come back while the device was looking.
-    if (navigator.onLine) return;
+    if (navigator.onLine || current !== manifest) return;
     saved = found;
     savedOriginals = [...found].filter((url) => !extras.has(url)).length;
-    addEventListener("online", () => (saved = null), { once: true });
+    addEventListener("online", backOnline, { once: true });
+  };
+  const backOnline = () => {
+    saved = null;
+    if (!text) void ready();
   };
 
   const read = (value: VoiceManifest) => {
+    names.clear();
+    takes.clear();
+    originals.clear();
+    extras.clear();
     manifest = value;
     for (const stem of value.names ?? []) names.add(address(stem));
     for (const who of SPEAKERS)
@@ -82,19 +94,53 @@ export const createVoiceLibrary = (
       }
   };
 
-  const load = async () => {
-    const value: unknown = await fetch(list, { signal: AbortSignal.timeout(listMs) })
-      .then(async (response) => {
-        text = await response.text();
-        return JSON.parse(text);
-      })
-      // Not part of this build, or offline before it was ever fetched.
-      .catch(() => null);
-    if (isManifest(value)) read(value);
-    // Ask again next time, in case it was only the network.
-    else loading = null;
-    if (manifest && !navigator.onLine) await offerSavedOnly();
+  const fetchList = async (url: string, signal: AbortSignal) => {
+    try {
+      const response = await fetch(url, { signal });
+      if (!response.ok) return null;
+      const raw = await response.text();
+      const value: unknown = JSON.parse(raw);
+      return isManifest(value) ? { raw, value } : null;
+    } catch {
+      return null;
+    }
   };
+
+  const load = async () => {
+    const small = manifest ? null : fetchList(starterList, AbortSignal.timeout(listMs));
+    const stop = new AbortController();
+    const deadline = setTimeout(() => stop.abort(), 30_000);
+    const whole = fetchList(list, stop.signal).then(async (result) => {
+      clearTimeout(deadline);
+      if (!result) return false;
+      text = result.raw;
+      read(result.value);
+      if (!navigator.onLine) await offerSavedOnly();
+      return true;
+    });
+    // Give the names three seconds, then let the game start while the full list continues.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const patience = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, Math.min(3000, listMs));
+    });
+    await Promise.race([whole, patience]);
+    clearTimeout(timer);
+    if (!text && small) {
+      const first = await Promise.race([small, whole.then((ok) => (ok ? null : small))]);
+      if (!text && first) {
+        read(first.value);
+        if (!navigator.onLine) await offerSavedOnly();
+      } else if (!text) {
+        const grace = setTimeout(() => stop.abort(), Math.max(0, listMs - 3000));
+        await whole;
+        clearTimeout(grace);
+      }
+    }
+    void whole.then((ok) => {
+      if (!ok) loading = null;
+    });
+  };
+  const ready = () => (loading ??= load());
 
   const offered = (url: string) => !missing.has(url) && (!saved || saved.has(url));
 
@@ -120,11 +166,14 @@ export const createVoiceLibrary = (
     alternates: (original) => takes.get(original)?.filter(offered) ?? [],
     isName: (url) => names.has(url) || extras.has(url),
     list,
-    listText: () => (manifest ? text : null),
-    ready: () => (loading ??= load()),
+    starterList,
+    starterText: () => (manifest ? JSON.stringify(starterOf(manifest)) : ""),
+    isComplete: () => text !== null,
+    listText: () => text,
+    ready,
     async lost(url, answered) {
       if (answered) missing.add(url);
-      else if (!navigator.onLine) await offerSavedOnly();
+      else if (!saved && !navigator.onLine) await offerSavedOnly();
     },
   };
 };

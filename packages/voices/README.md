@@ -54,7 +54,7 @@ await copyVoices({
 });
 ```
 
-It checks that every listed file is there, joins the lists into one `manifest.json` and deletes nothing. It stops if a file would change under the same name, because players keep a file for good. It also stops if the folder has lines that no pack has, for a forgotten pack would silence them. Pass `allowFewer: true` to drop lines on purpose.
+It checks that every listed file is there, builds a complete `manifest.json` and a small `starter.json` and deletes nothing. It stops if a file would change under the same name, because players keep a file for good. It also stops if the folder has lines that no pack has, for a forgotten pack would silence them. Pass `allowFewer: true` to drop lines on purpose.
 
 Play them:
 
@@ -75,6 +75,8 @@ if (clips) await voice.speak({ clips, within: 900 }, signal);
 - After twelve lines the rest is saved on the device while nobody talks: common calls first, names last. It stops for a full device, a lost connection or a browser that saves data.
 - The service worker has to answer from the same cache. **Keep the cache's name and the files' addresses** when a game moves to this package, or its players download all voices again.
 - A player with an open page may still have the last release's list, and ask for a take that is gone. A missing extra take falls back to the first one. A missing first take leaves out its line, which isn't offered again. The page has the new list the next time it loads.
+- Both lists load together. If the full list fails or takes more than three seconds, common calls can start from the starter. Names and extra takes join when the full list arrives. Older installations with only the full list still work.
+- Saving keeps the common calls and their list first. Only a complete list permits pruning. A 408, 429 or 5xx leaves the pass incomplete so another line can retry the missing audio without repeating successful downloads. A 404 does not block completion.
 - Give each folder of voices its own cache. Recordings that a new list no longer has are removed from it.
 
 ## Names
@@ -83,7 +85,7 @@ if (clips) await voice.speak({ clips, within: 900 }, signal);
 
 ## The format
 
-A folder of recordings has mono MP3 files and one list. A file's name is 12 characters from 0 to 9 and a to f, and a new take always gets a new one.
+A folder of recordings has mono MP3 files and two lists. A file's name is 12 characters from 0 to 9 and a to f, and a new take always gets a new one.
 
 ```json
 {
@@ -103,7 +105,7 @@ A folder of recordings has mono MP3 files and one list. A file's name is 12 char
 - `names` lists files that one game needs only a few of. They are saved last.
 - `format` may be missing, as in Baseball Legends' list. A game ignores a list with a later format.
 
-In a pack the list is `voices.json` and the files are in `audio/`. In a game's folder the list is `manifest.json`, next to the files.
+In a pack the list is `voices.json` and the files are in `audio/`. In a game's folder the full list is `manifest.json` and the common calls are in `starter.json`, next to the files.
 
 ## Make packs
 

@@ -19,7 +19,9 @@ export interface SaveQueue {
    * The list that `known` comes from. A newer one on the site would name files that this page never
    * saves, and an offline game would miss them.
    */
-  listText: string;
+  listText: string | null;
+  starterList: string;
+  starterText: string;
   /** Saved first, so that a game offline can start. */
   starter: readonly string[];
   known: readonly string[];
@@ -77,13 +79,14 @@ export const createSavedVoices = ({
   };
 
   const fillNow = async (
-    { starter, list, listText, known, names }: SaveQueue,
+    { starter, starterList, starterText, list, listText, known, names }: SaveQueue,
     quiet: () => Promise<boolean>,
   ): Promise<boolean> => {
     const cache = await open();
     if (!cache || !(await hasRoom())) return false;
     const have = await has(known);
     let writes = 0;
+    let retry = false;
     const ready = async () =>
       (await quiet()) && canDownload() && (writes % 32 !== 0 || (await hasRoom()));
     const save = async (url: string): Promise<boolean> => {
@@ -95,7 +98,13 @@ export const createSavedVoices = ({
       if (await cache.match(key, { ignoreVary: true })) return true;
       const response = await fetch(url, { signal: AbortSignal.timeout(FILE_MS) }).catch(() => null);
       if (!response || !canDownload()) return false;
-      // A missing recording must not hold up the others.
+      // Keep moving, but let a later line restart the pass after a temporary failure.
+      if (
+        response.status === 408 ||
+        response.status === 429 ||
+        (response.status >= 500 && response.status < 600)
+      )
+        retry = true;
       if (isAudio(response)) {
         await put(cache, key, response);
         writes++;
@@ -105,6 +114,9 @@ export const createSavedVoices = ({
     for (const url of starter) if (!(await save(url))) return false;
     if (!(await ready())) return false;
     const headers = { "content-type": "application/json" };
+    await put(cache, absolute(starterList), new Response(starterText, { headers }));
+    // Only the full list can tell us which old recordings are safe to remove.
+    if (listText === null || !(await ready())) return false;
     await put(cache, absolute(list), new Response(listText, { headers }));
     const wanted = new Set(known.map(absolute));
     const old = (await cache.keys()).filter(({ url }) => url.endsWith(".mp3") && !wanted.has(url));
@@ -118,7 +130,7 @@ export const createSavedVoices = ({
       }
       if (!(await save(url))) return false;
     }
-    return true;
+    return !retry;
   };
 
   return {

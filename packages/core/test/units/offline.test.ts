@@ -7,7 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function fixture() {
+function fixture(canDeliver?: () => boolean) {
   vi.stubGlobal("crypto", webcrypto);
   const end = Date.now() + 86400000;
   const locks = { request: vi.fn(async (_name: string, cb: () => Promise<unknown>) => cb()) };
@@ -28,7 +28,7 @@ function fixture() {
     browserId: "01a29f87-3900-7c18-a214-dc5db859a1bf",
     expiresAt: end,
   }));
-  const queue = createOfflineQueue({ app: "legends", token: "phc_test", grant });
+  const queue = createOfflineQueue({ app: "legends", token: "phc_test", grant, canDeliver });
   return { queue, browser, open, remove, locks, grant };
 }
 
@@ -95,6 +95,19 @@ it("does not read a database opened after the host withdrew permission", async (
   await attempt;
   expect(get).not.toHaveBeenCalled();
   expect(db.close).toHaveBeenCalledOnce();
+  expect(fetch).not.toHaveBeenCalled();
+  queue.close();
+});
+
+it("preserves a current grant while unavailable but forgets expired consent", async () => {
+  const ready = vi.fn(() => false);
+  const { queue, browser, remove, grant } = fixture(ready);
+  browser.onLine = true;
+  await queue.flush();
+  expect(remove).not.toHaveBeenCalled();
+  grant.mockReturnValue({ ...grant(), expiresAt: 1 });
+  await queue.flush();
+  expect(remove).toHaveBeenCalledOnce();
   expect(fetch).not.toHaveBeenCalled();
   queue.close();
 });

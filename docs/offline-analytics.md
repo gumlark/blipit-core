@@ -28,6 +28,7 @@ Install the optional peer `@posthog/core` (tested with 1.74.6). Import `createOf
 const queue = createOfflineQueue({
   app: "legends",
   token: publicProjectToken,
+  canDeliver: () => hasCurrentServerClearance(),
   grant: () => {
     // Re-read the shared cookies and local opt-out on every call, even while offline.
     const grant = readCurrentOfflineGrant();

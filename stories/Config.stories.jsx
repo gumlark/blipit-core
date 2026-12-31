@@ -8,7 +8,7 @@ export const Presets = {
       from="config"
       name="Presets"
       title="Project setup"
-      description="Pick a tool in Controls to see its configuration. These presets target ESLint 10, TypeScript 5.9 and Prettier 3."
+      description="Pick a tool in Controls to see its configuration. These presets support ESLint 9.39.4 or 10 with the matching @eslint/js major, TypeScript 5.9 and Prettier 3."
       code={
         {
           TypeScript:
@@ -21,8 +21,7 @@ export const Presets = {
       note="Run lint, format, type and accessibility checks in every consuming project. Keep each game’s import restrictions and package boundaries in its local config."
     >
       <pre className="snippet">
-        npm install -D
-        https://github.com/gumlark/blipit-core/releases/download/v0.8.0/gumlark-blipit-config-0.8.0.tgz
+        npm install -D @gumlark/blipit-config eslint@10 @eslint/js@10 typescript@5.9 prettier@3
       </pre>
       <strong>
         {

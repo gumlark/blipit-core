@@ -56,6 +56,7 @@ try {
     "react@19",
     "styled-components@6.3.11",
     "eslint@10",
+    "@eslint/js@10",
     "typescript@5.9",
   );
   execFileSync(

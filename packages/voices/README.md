@@ -109,6 +109,8 @@ In a pack the list is `voices.json` and the files are in `audio/`. In a game's f
 
 ## Make packs
 
+[Create and review baseball recordings](https://github.com/gumlark/blipit-core/tree/main/packages/voices/recorded/baseball) for the full workflow, from reconstructing the installed packs to publishing a reviewed update. The tools and reference audio stay out of the player package.
+
 ```sh
 npm run build
 node scripts/voice-packs.mjs baseball 1.0.0 <folder of recordings> <empty folder> --legends-gpl

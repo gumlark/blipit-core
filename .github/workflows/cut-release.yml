@@ -25,15 +25,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           package-manager-cache: false
+      - run: npm ci --ignore-scripts
       - name: Prepare the shared version
         env:
           BUMP: ${{ inputs.bump }}
         run: |
-          version=$(node scripts/cut-release.mjs "$BUMP")
+          node scripts/cut-release.mjs "$BUMP"
+          version=$(node -p "require('./packages/core/package.json').version")
+          ./node_modules/.bin/prettier --write CHANGELOG.md
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Open a draft for review
         env:
@@ -46,9 +50,9 @@ jobs:
           if [[ -n "$existing" ]]; then echo "Review $existing first"; exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- packages/*/package.json package-lock.json
+          git add -- packages/*/package.json package-lock.json CHANGELOG.md
           git diff --cached --check
-          test "$(git diff --cached --name-only | wc -l)" -eq 7
+          test "$(git diff --cached --name-only | wc -l)" -eq 8
           git commit -m "Prepare all six BlipIt packages for $VERSION"
           remote=(git -c 'credential.helper=!gh auth git-credential')
           refs=$("${remote[@]}" ls-remote origin refs/heads/main "refs/heads/$branch" "refs/tags/v$VERSION")
@@ -58,4 +62,4 @@ jobs:
           fi
           "${remote[@]}" push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
           gh pr create --draft --base main --head "$branch" --title "Prepare BlipIt $VERSION" \
-            --body "Updates the six workspace versions and lockfile. Review the diff and require green quality, archive and browser checks before merge. After merge, follow docs/ci.md to release $VERSION. Nothing has been published."
+            --body "Updates the six workspace versions, lockfile and shared changelog. Review the diff and require green quality, archive and browser checks before merge. After merge, follow docs/ci.md to release $VERSION. Nothing has been published."

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { VisitEvent, VisitSource } from "../../packages/core/posthog";
+import type { VisitEvent, VisitSource } from "../../posthog";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -22,7 +22,7 @@ it("drops failed Web Vitals even if the response arrives after opt-out", async (
   });
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("XMLHttpRequest", undefined);
-  const { createPostHogClient } = await import("../../packages/core/posthog");
+  const { createPostHogClient } = await import("../../posthog");
   const { default: sdk } = await import("posthog-js/dist/module.slim.no-external");
   const page = () => "https://game.test/play";
   const id = "01a29f87-3900-7c18-a214-dc5db859a1be";

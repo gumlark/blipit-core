@@ -4,7 +4,7 @@ Run `npm ci --ignore-scripts` on Node 24. npm still links the workspaces. The pi
 
 - `npm run build` builds Core, Components and TV. Each owns its dist tree. Core copies Components source assets before compiling PostHog. The two builds can run independently.
 - `npm run typecheck` checks four package projects and runs the shared consumer type test after Core has built its declarations.
-- `npm run affected -- --base=origin/main --head=HEAD` runs the available build, typecheck, test and smoke targets for a committed change. Omit head to include local edits. Try `npm run affected -- --files=packages/components/theme.css` to exercise both Components and Core. Physics has a Node test and Saves has a focused file smoke test. Shared suites still need the full gate.
+- `npm run affected -- --base=origin/main --head=HEAD` runs the available build, typecheck and test targets for a committed change. Omit head to include local edits. Try `npm run affected -- --files=packages/components/theme.css` to exercise both Components and Core. Run the full gate for shared changes.
 - `npm run check`, `npm run test:install` and `npm run test:browser` remain required. Use them when history is shallow, the base is uncertain or a change spans packages. CI always runs all three. Browser, archive, release and approval actions are never cached.
 
 ## Maintaining the graph
@@ -15,8 +15,12 @@ Keep [cache inputs](https://nx.dev/docs/reference/inputs) aligned with the files
 
 A private workspace can supply build, typecheck and test scripts in its own package.json. Declare `private: true`, keep generated files in dist and list any implicit dependencies. The full test run includes workspace tests alongside the root suites. Only the six reviewed public packages enter the clean consumer installation and release artifact. Test private imports separately.
 
-## Test migration plan
+## Running tests
 
-Move single-package Node and Vitest suites beside their owning packages and run them through the Nx test target. Use one Vitest worker per package to stay within the two-worker Nx limit. Keep tests uncached and build required outputs before running them. Preserve the combined unit command.
+Run `npm test` for all package builds and tests followed by the shared integration suite. Nx builds the required outputs before a project's tests and runs tests uncached. With two concurrent projects and one Vitest worker per project, the UI suites stay within the worker budget. Editing a package test selects its project without invalidating its production build.
 
-Keep the cross-package game, boundary and tooltip checks, archive policies and release simulation in the root suite. Always run that suite in CI, along with fresh consumer installation, Storybook, browser and accessibility checks. Compare test inventories and run focused affected selections before review.
+- Run `npx nx test @gumlark/blipit-core` for analytics, Core APIs and PostHog. The Components target covers UI and helpers. TV, Physics and Saves run Node tests.
+- Run `npm run test:units` after building for all Vitest files, including the cross-package tooltip checks.
+- Run `npm run test:integration` after building for the root Node and Vitest suites. They cover package boundaries, shared game controls, tooltip interactions, archive policy and release preparation. CI runs them on every change, even when affected selection would choose a single package.
+
+Put package-owned Node tests under the package's test directory and Vitest tests under test/units. Keep cross-package tests at the root. When adding a new runner to a package, add it to that package's test target. Physics keeps its existing physics.test.js entry point. Config is checked through its consumers and the boundary suite.

@@ -3,8 +3,11 @@
   "implicitDependencies": [],
   "targets": {
     "smoke": {
-      "command": "node --test test/files.test.js",
-      "inputs": ["default"]
+      "executor": "nx:noop",
+      "dependsOn": ["test"]
+    },
+    "test": {
+      "command": "node --test packages/saves/test/*.test.js"
     }
   }
 }

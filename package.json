@@ -11,7 +11,7 @@
     "typecheck": "nx run-many -t typecheck && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
-    "test": "npm run build && nx run-many -t test && node --test test/*.test.js && npm run test:units",
+    "test": "nx run-many -t build test && npm run test:integration",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
     "test:browser": "node test/browser.js && npm run build-storybook && npm run test:guide",
     "test:install": "node test/install.js",
@@ -19,7 +19,8 @@
     "storybook": "npm run build && storybook dev -p 6006 --no-open",
     "build-storybook": "npm run build && storybook build --disable-telemetry",
     "test:guide": "node test/storybook.js",
-    "affected": "nx affected -t build typecheck smoke test"
+    "affected": "nx affected -t build typecheck test",
+    "test:integration": "node --test test/*.test.js && vitest run --dir test/units --environment jsdom --maxWorkers=1"
   },
   "devDependencies": {
     "@nx/js": "24.2.1",

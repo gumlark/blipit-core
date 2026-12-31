@@ -7,6 +7,9 @@
     },
     "typecheck": {
       "command": "tsc --noEmit -p packages/tv"
+    },
+    "test": {
+      "command": "node --test packages/tv/test/*.test.js"
     }
   }
 }

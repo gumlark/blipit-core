@@ -7,6 +7,9 @@
     },
     "typecheck": {
       "command": "tsc --noEmit -p packages/components"
+    },
+    "test": {
+      "command": "vitest run --dir packages/components/test/units --environment jsdom --maxWorkers=1"
     }
   }
 }

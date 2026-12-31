@@ -1,9 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import {
-  createPostHogClient,
-  type VisitSource,
-  type VisitEvent,
-} from "../../packages/core/posthog";
+import { createPostHogClient, type VisitSource, type VisitEvent } from "../../posthog";
 
 const sdk = vi.hoisted(() => ({
   __loaded: false,

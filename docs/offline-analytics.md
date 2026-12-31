@@ -12,6 +12,14 @@ Only a host with an active affirmative grant covering local analytics storage ma
 - Exercise offline restart, reconnect, lost acknowledgements, outage backoff, tab races, withdrawal, expired cookies, changed permissions, blocked storage and deletion using synthetic data. Keep gameplay independent of delivery.
 - Release the package separately. Verify an opt-in Legends consumer with intercepted traffic before rollout. Keep the chooser and unreviewed games off.
 
+## Reconnect with delayed permission
+
+Keep local consent and network authorization separate. A valid grant permits bounded storage for that browser and deadline. Missing permission, withdrawal, expiry or a different identity invalidates previous data. Never return an expired or guessed grant to wait for a response.
+
+When a game also needs a fresh server receipt, supply a synchronous `canDeliver` callback. Only true permits dispatch. While pending, unavailable or throwing, the queue rechecks age and ownership, retains eligible rows and waits. Call `void queue.flush()` on clearance changes so delivery can resume on the same connection. The queue also polls pending delivery with bounded intervals. Omit this callback only when local approval is sufficient. A late response never restores withdrawn permission. The host must validate the receipt against the current ID and original deadline and call `forget()` on withdrawal.
+
+Regression checks cover an offline restart, a pending online reload, subsequent clearance, stable IDs across lost acknowledgements, and withdrawal from another tab before late approval. Use intercepted requests only.
+
 ## Browser integration
 
 Install the optional peer `@posthog/core` (tested with 1.74.6). Import `createOfflineQueue` from `@gumlark/blipit-core/offline` after host eligibility has been established. Use only for production games with a reviewed offline grant. The chooser, previews and test tabs stay out. Keep recording separate.

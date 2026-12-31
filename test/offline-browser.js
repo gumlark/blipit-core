@@ -1,0 +1,144 @@
+/* global window */
+import { build } from "esbuild";
+import assert from "node:assert/strict";
+export async function checkOffline(browser) {
+  const js = (
+    await build({
+      stdin: {
+        contents: 'export {createOfflineQueue} from "@gumlark/blipit-core/offline"',
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      format: "iife",
+      globalName: "Blip",
+      write: false,
+    })
+  ).outputFiles[0].text;
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const requests = [],
+    unexpected = [];
+  let fail = true;
+  const base = "https://legends.blipit.net/";
+  await ctx.route("**/*", async (r) => {
+    const req = r.request();
+    if (req.url() === base)
+      return r.fulfill({ contentType: "text/html", body: "<title>offline</title>" });
+    if (req.url() === "https://e.gumlark.com/i/v0/e/") {
+      const headers = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "content-type",
+        "access-control-allow-methods": "POST",
+      };
+      if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+      assert.equal(req.headers().referer, undefined);
+      requests.push(req.postDataJSON());
+      if (fail) {
+        fail = false;
+        return r.abort("failed");
+      }
+      return r.fulfill({ json: { status: 1 }, headers });
+    }
+    unexpected.push(req.url());
+    return r.abort();
+  });
+  try {
+    const first = await ctx.newPage();
+    const start = async (p, online = false) => {
+      await p.addScriptTag({ content: js });
+      await p.evaluate((online) => {
+        window.connected = online;
+        window.clock = Date.parse("2026-01-01T23:59:45Z");
+        Date.now = () => window.clock;
+        Object.defineProperty(navigator, "onLine", { get: () => window.connected });
+        window.q = window.Blip.createOfflineQueue({
+          app: "legends",
+          token: "phc_fixture",
+          grant: () => ({
+            production: true,
+            offline: localStorage.getItem("ok") === "yes",
+            browserId: localStorage.getItem("id"),
+            expiresAt: Date.parse("2026-02-01T00:00:00Z"),
+          }),
+        });
+      }, online);
+    };
+    const id = "01a29f87-3900-7c18-a214-dc5db859a1bf";
+    await first.goto(base);
+    await first.evaluate((id) => {
+      localStorage.setItem("id", id);
+      localStorage.setItem("ok", "yes");
+    }, id);
+    await start(first);
+    await first.evaluate(async () => {
+      window.q.track("screen_viewed", { screen: "home" });
+      window.q.track("team_saved", { how: "new", name: "private" });
+      window.q.track("$snapshot", {});
+      window.q.track("link_clicked", { link: "dynasty" });
+      await window.q.flush();
+    });
+    assert.deepEqual(requests, []);
+    await first.reload();
+    await start(first);
+    await first.evaluate(async () => {
+      window.connected = true;
+      window.dispatchEvent(new Event("online"));
+      await window.q.flush();
+    });
+    assert.equal(requests.length, 1);
+    const second = await ctx.newPage();
+    await second.goto(base);
+    await start(second);
+    await Promise.all(
+      [first, second].map((p) =>
+        p.evaluate(async () => {
+          window.clock += 61000;
+          window.connected = true;
+          await window.q.flush();
+        }),
+      ),
+    );
+    assert.deepEqual(
+      requests.map((r) => r.event),
+      ["screen_viewed", "screen_viewed", "link_clicked"],
+    );
+    assert.deepEqual(requests[0], requests[1]);
+    assert.equal(requests[0].timestamp, "2026-01-01T23:59:45.000Z");
+    assert.equal(requests[0].properties.distinct_id, id);
+    assert.notEqual(requests[1].uuid, requests[2].uuid);
+    assert.doesNotMatch(JSON.stringify(requests), /private|session_id|\$snapshot|\$set/);
+    await second.close();
+    await first.evaluate(async () => {
+      const add = async () => {
+        window.connected = false;
+        window.q.track("screen_viewed", { screen: "home" });
+        await window.q.flush();
+      };
+      const drain = async () => {
+        window.connected = true;
+        await window.q.flush();
+      };
+      await add();
+      localStorage.setItem("id", "01a29f87-3900-7c18-a214-dc5db859a1be");
+      await drain();
+      await add();
+      window.clock += 86400001;
+      await drain();
+      await add();
+      localStorage.removeItem("ok");
+      await drain();
+      localStorage.setItem("ok", "yes");
+      await drain();
+      await add();
+      await window.q.forget();
+      await drain();
+      await add();
+      Object.defineProperty(navigator, "globalPrivacyControl", { value: true });
+      await drain();
+      window.q.close();
+    });
+    assert.equal(requests.length, 3);
+    assert.deepEqual(unexpected, []);
+  } finally {
+    await ctx.close();
+  }
+}

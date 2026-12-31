@@ -29,6 +29,10 @@
       "types": "./analytics.d.ts",
       "default": "./analytics.js"
     },
+    "./offline": {
+      "types": "./dist/offline.d.ts",
+      "default": "./dist/offline.js"
+    },
     "./posthog": {
       "types": "./dist/posthog.d.ts",
       "default": "./dist/posthog.js"

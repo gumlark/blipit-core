@@ -68,6 +68,11 @@ export async function checkOffline(browser) {
         window.q = window.Blip.createOfflineQueue({
           app: window.location.hostname.startsWith("dynasty.") ? "dynasty" : "legends",
           token: "phc_fixture",
+          canDeliver: () => {
+            if (window.unavailable) throw Error("unavailable");
+            if (window.lastMoment) return window.lastMoment-- === 2;
+            return localStorage.getItem("waiting") !== "1";
+          },
           grant: () => ({
             production: true,
             offline: localStorage.getItem("ok") === "yes",
@@ -92,11 +97,29 @@ export async function checkOffline(browser) {
       await window.q.flush();
     });
     assert.deepEqual(requests, []);
+    await first.evaluate(() => localStorage.setItem("waiting", "1"));
+    await first.reload();
+    await start(first, true);
+    await first.evaluate(() => window.q.flush());
+    assert.equal(requests.length, 0, "pending clearance must retain without sending");
     await first.reload();
     await start(first);
     await first.evaluate(async () => {
       window.connected = true;
       window.dispatchEvent(new Event("online"));
+      await window.q.flush();
+    });
+    assert.equal(requests.length, 0);
+    await first.evaluate(async () => {
+      window.unavailable = true;
+      await window.q.flush();
+      window.unavailable = false;
+      window.lastMoment = 2;
+      await window.q.flush();
+    });
+    assert.equal(requests.length, 0, "recheck immediately before transport");
+    await first.evaluate(async () => {
+      localStorage.removeItem("waiting");
       await window.q.flush();
     });
     assert.equal(requests.length, 1);
@@ -131,6 +154,23 @@ export async function checkOffline(browser) {
     assert.equal(requests[0].options.disable_skew_correction, true);
     assert.notEqual(requests[1].uuid, requests[2].uuid);
     assert.doesNotMatch(JSON.stringify(requests), /private|session_id|\$snapshot|\$set/);
+    await first.evaluate(async () => {
+      localStorage.setItem("waiting", "1");
+      window.connected = false;
+      window.q.track("screen_viewed", { screen: "home" });
+      await window.q.flush();
+      window.connected = true;
+      await window.q.flush();
+    });
+    await second.evaluate(() => localStorage.removeItem("ok"));
+    await first.evaluate(() => window.q.flush());
+    await first.evaluate(() => localStorage.removeItem("waiting"));
+    await first.reload();
+    await start(first, true);
+    await first.evaluate(() => window.q.flush());
+    await first.evaluate(() => localStorage.setItem("ok", "yes"));
+    await first.evaluate(() => window.q.flush());
+    assert.equal(requests.length, 3, "withdrawn events cannot return after late approval");
     // Hold the actual delivery lock while a second tab revokes the grant.
     await first.evaluate(async () => {
       window.connected = false;

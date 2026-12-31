@@ -8,7 +8,12 @@ import { createAnalytics, type AnalyticsEvent, type Track } from "@gumlark/blipi
 
 type Game = "legends" | "dynasty";
 type Grant = { browserId: string; expiresAt: number; offline: true; production: true };
-type Options = { app: Game; token: string; grant: () => Grant | undefined };
+type Options = {
+  app: Game;
+  token: string;
+  grant: () => Grant | undefined;
+  canDeliver?: () => boolean;
+};
 type Row = {
   event: AnalyticsEvent<Game>;
   uuid: string;
@@ -126,7 +131,7 @@ async function storageKey(id: string, scope: string) {
   );
 }
 
-export function createOfflineQueue({ app, token, grant }: Options) {
+export function createOfflineQueue({ app, token, grant, canDeliver }: Options) {
   const host = app === "legends" ? ["blipit.net", "legends.blipit.net"] : ["dynasty.blipit.net"];
   const name = "blipit:offline:" + app;
   const scope = [location.origin, app, token].join("/");
@@ -176,12 +181,23 @@ export function createOfflineQueue({ app, token, grant }: Options) {
       /* A blocked choice is never permission. */
     }
   };
+  // A pending network check does not invalidate a valid local grant.
+  const ready = () => {
+    try {
+      return canDeliver === undefined || canDeliver() === true;
+    } catch {
+      return false;
+    }
+  };
   const clear = () => access(name, (s) => s.clear());
   const later = (ms: number) => {
     clearTimeout(timer);
     if (!closed) timer = setTimeout(() => void flush(), Math.max(1, ms));
   };
   const update = async (id: string, epoch: number, add?: Row) => {
+    const expiry = Number(id.split("@")[1]);
+    const schedule = (first: Row, delay = DAY) =>
+      later(Math.min(first.time + DAY - Date.now(), expiry - Date.now(), delay));
     const active = () => generation === epoch && id === current();
     if (!active()) return false;
     const secret = await storageKey(id, scope);
@@ -219,18 +235,19 @@ export function createOfflineQueue({ app, token, grant }: Options) {
         encoder.encode(JSON.stringify([...rows, add])).length <= bytes
       )
         rows.push(add);
-      if (rows.length) later(Math.max(1, rows[0].time + DAY - Date.now()));
+      if (rows.length) schedule(rows[0]);
     } else if (rows.length) {
       const first = rows[0];
-      if (!navigator.onLine || first.next > Date.now()) {
-        later(
-          Math.min(first.time + DAY - Date.now(), navigator.onLine ? first.next - Date.now() : DAY),
-        );
+      if (navigator.onLine && !ready()) {
+        schedule(first, 30000);
+      } else if (!navigator.onLine || first.next > Date.now()) {
+        schedule(first, navigator.onLine ? first.next - Date.now() : DAY);
       } else {
         // A beacon gives no acknowledgement. Send one event to the approved capture proxy.
         const ctrl = new AbortController();
         inflight = ctrl;
         const timeout = setTimeout(() => ctrl.abort(), 8000);
+        let deferredByHost = false;
         let accepted = false;
         let terminal = false;
         let delay = 0;
@@ -249,6 +266,10 @@ export function createOfflineQueue({ app, token, grant }: Options) {
             },
             {
               fetch: async (url, options) => {
+                if (!ready()) {
+                  deferredByHost = true;
+                  throw Error("Awaiting clearance");
+                }
                 if (
                   !active() ||
                   !navigator.onLine ||
@@ -305,12 +326,14 @@ export function createOfflineQueue({ app, token, grant }: Options) {
           inflight = undefined;
         }
         if (!active()) return false;
-        if (accepted || terminal || ++first.attempts >= 6) {
+        if (deferredByHost) {
+          schedule(first, 30000);
+        } else if (accepted || terminal || ++first.attempts >= 6) {
           rows.shift();
           again = rows.length > 0;
         } else {
           first.next = Date.now() + Math.max(delay, 60000 * 2 ** (first.attempts - 1));
-          later(Math.min(first.next, first.time + DAY) - Date.now());
+          schedule(first, first.next - Date.now());
         }
       }
     }
@@ -392,7 +415,7 @@ export function createOfflineQueue({ app, token, grant }: Options) {
     },
   });
   const sync = () => {
-    if (!current()) inflight?.abort();
+    if (!current() || !ready()) inflight?.abort();
     void flush();
   };
   window.addEventListener("online", sync);

@@ -1,5 +1,7 @@
 # Cut a release
 
-Plan for owner review. A maintainer on main chooses patch, minor or major. A serialized workflow computes the next shared version, checks all six packages and the lockfile, and opens a draft version PR. Reject stale main, conflicting branches, tags and duplicate PRs. Use the built-in GitHub token with repository contents and pull request write permission only in this manual job.
+From Actions, open **Cut release** on main. Choose patch for a fix, minor for a feature or major for a breaking change. For example, from 1.2.3 the choices produce 1.2.4, 1.3.0 or 2.0.0. The workflow opens a draft PR updating six manifests and their lockfile entries. It needs no npm login or new secret.
 
-Follow the [Verticopolis pattern](https://github.com/gumlark/verticopolis-components/blob/81b5254c70f1935b7d1fa7b56e465978dce68799/.github/workflows/cut-release.yml) for preparation. Core has no change notes queue. Keep the bump choice explicit and leave both existing release workflows manual. Test version calculation, drift and file scope locally without dispatching a release.
+Review the seven files. Confirm the usual quality, browser and archive checks run against the PR head. GitHub may require approval of workflows for an Actions-created PR. If checks are absent, close and reopen the PR as a maintainer to trigger them. Require green checks and human review before merging. Then follow [Build and release](ci.md#build-and-release) with the merged version and retain the separate [npm approval](npm.md).
+
+The workflow stops on version drift, a moved main, an open release PR or an existing branch or tag for the target version. Review existing work before retrying. If repository policy prevents Actions from opening a PR, a maintainer can open a draft from the pushed release branch. If main has changed in the meantime, verify the version again. The workflow never replaces an existing branch, tags, publishes or stages packages.

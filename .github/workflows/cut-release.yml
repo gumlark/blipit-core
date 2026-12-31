@@ -1,0 +1,61 @@
+name: Cut release
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Shared version increment
+        type: choice
+        required: true
+        options: [patch, minor, major]
+
+permissions: {}
+concurrency:
+  group: cut-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare the shared version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version=$(node scripts/cut-release.mjs "$BUMP")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Open a draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="release/$VERSION"
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main" \
+            --jq '.[] | select(.head.ref | startswith("release/")) | .html_url')
+          if [[ -n "$existing" ]]; then echo "Review $existing first"; exit 1; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- packages/*/package.json package-lock.json
+          git diff --cached --check
+          test "$(git diff --cached --name-only | wc -l)" -eq 7
+          git commit -m "Prepare all six BlipIt packages for $VERSION"
+          remote=(git -c 'credential.helper=!gh auth git-credential')
+          refs=$("${remote[@]}" ls-remote origin refs/heads/main "refs/heads/$branch" "refs/tags/v$VERSION")
+          if [[ "$refs" != "$GITHUB_SHA"$'\t'refs/heads/main ]]; then
+            echo "Main moved or the release branch or tag already exists"
+            exit 1
+          fi
+          "${remote[@]}" push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --base main --head "$branch" --title "Prepare BlipIt $VERSION" \
+            --body "Updates the six workspace versions and lockfile. Review the diff and require green quality, archive and browser checks before merge. After merge, follow docs/ci.md to release $VERSION. Nothing has been published."

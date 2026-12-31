@@ -1,3 +1,9 @@
+## 0.13.1 (2026-12-31)
+
+### Release verification
+
+This patch brings the voices module into the same GitHub Actions publishing workflow as the other six packages. It contains the same code as 0.13.0. No changes to game code or saved audio are required. The three baseball recording packs are versioned separately.
+
 ## 0.13.0 (2026-12-31)
 
 ### Changes

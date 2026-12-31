@@ -7,6 +7,9 @@
     },
     "typecheck": {
       "command": "tsc --noEmit -p packages/voices"
+    },
+    "test": {
+      "command": "node --test packages/voices/test/*.test.js && vitest run --dir packages/voices/test/units --environment jsdom --maxWorkers=1"
     }
   }
 }

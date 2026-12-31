@@ -7,3 +7,5 @@ dist/
 
 storybook-static/
 .nx/
+.recordings/
+__pycache__/

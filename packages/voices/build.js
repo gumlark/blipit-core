@@ -173,13 +173,16 @@ export async function makePacks({ from, to, game, version, names, license }) {
       type: "module",
       author: "Gumlark <hello@gumlark.com>",
       license,
-      // npm refuses a pack until its recordings have a license.
-      ...(license === "UNLICENSED" && { private: true }),
+      // Recording terms and permission to publish are separate decisions.
+      private: true,
       repository: { type: "git", url: "git+https://github.com/gumlark/blipit-core.git" },
       exports: { ".": "./index.js", "./voices.json": "./voices.json" },
       files: ["index.js", "voices.json", "audio"],
       sideEffects: false,
     };
+    if (license === "GPL-3.0-only") {
+      await copyFile(new URL("./LICENSE", import.meta.url), join(folder, "LICENSE"));
+    }
     const readme = `# ${pkg.name}\n\n${description}.\n\n${AI_NOTE} Tell your listeners so too.\n\nPerformed with [VibeVoice-1.5B](https://huggingface.co/microsoft/VibeVoice-1.5B) (MIT, Microsoft) in voices invented from written descriptions with [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Walt, Apache-2.0) and [Maya1](https://huggingface.co/maya-research/maya1) with [SNAC](https://huggingface.co/hubertsiuzdak/snac_24khz) (Jim, Apache-2.0 and MIT).\n\nLicense of the recordings: ${license}. Copy them into a game with [@gumlark/blipit-voices](https://github.com/gumlark/blipit-core/tree/main/packages/voices).\n`;
     const files = {
       "package.json": JSON.stringify(pkg, null, 2) + "\n",

@@ -74,6 +74,23 @@ test("npm refuses packs without a license, and each says that AI made the voices
     }
     await assert.rejects(makePacks(options), /is not empty/);
   }));
+test("choosing recording terms does not make any pack publishable", () =>
+  inFolder(async ({ options }) => {
+    await makePacks({ ...options, license: "GPL-3.0-only" });
+    for (const place of places(options.to)) {
+      const pkg = JSON.parse(await readFile(join(place, "package.json"), "utf8"));
+      assert.equal(pkg.private, true);
+      assert.equal(pkg.license, "GPL-3.0-only");
+      assert.deepEqual(
+        await readFile(join(place, "LICENSE")),
+        await readFile(new URL("../packages/voices/LICENSE", import.meta.url)),
+      );
+      assert.match(
+        await readFile(join(place, "README.md"), "utf8"),
+        /License of the recordings: GPL-3.0-only/,
+      );
+    }
+  }));
 test("a pack with a missing or a changed file stops the build before anything is copied", () =>
   inFolder(async ({ folder, options }) => {
     await makePacks(options);

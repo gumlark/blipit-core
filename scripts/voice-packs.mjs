@@ -1,12 +1,16 @@
 // Makes the voice packs of a game from a folder of recordings. Sends nothing anywhere.
-//   npm run build && node scripts/voice-packs.mjs baseball 1.0.0 <recordings> <empty folder>
+//   npm run build && node scripts/voice-packs.mjs baseball 1.0.0 <recordings> <empty folder> --legends-gpl
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { makePacks } from "@gumlark/blipit-voices/build";
 import { HOCKEY_LAST_NAMES, LAST_NAMES, MORE_LAST_NAMES } from "@gumlark/blipit-voices/names";
 
-const [game, version, from, to] = process.argv.slice(2);
+const [game, version, from, to, terms] = process.argv.slice(2);
+assert.ok(
+  terms === undefined || (game === "baseball" && terms === "--legends-gpl"),
+  "Use --legends-gpl only for the approved Baseball Legends recordings",
+);
 assert.ok(["baseball", "hockey"].includes(game), "Give the game, baseball or hockey");
 assert.match(version ?? "", /^\d+\.\d+\.\d+$/, "Give the version, such as 1.0.0");
 assert.ok(from && to, "Give the folder of recordings and an empty folder for the packs");
@@ -17,8 +21,8 @@ const packs = await makePacks({
   game,
   version,
   names: [...LAST_NAMES, ...MORE_LAST_NAMES, ...HOCKEY_LAST_NAMES],
-  // Undecided. Until the owner has chosen, makePacks marks the packs private and npm refuses them.
-  license: "UNLICENSED",
+  // Only the existing Walt and Jim recordings in Baseball Legends have approved terms.
+  license: terms === "--legends-gpl" ? "GPL-3.0-only" : "UNLICENSED",
 });
 for (const { name, files } of packs) {
   const folder = join(resolve(to), name.replace("@gumlark/", ""));

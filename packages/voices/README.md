@@ -19,7 +19,7 @@ Walt and Jim are fictional, and AI made their voices. Say so wherever a game lis
 
 None of these licenses treats npm differently from Git, and no model is shipped. Microsoft's model card describes VibeVoice as meant for research, doesn't recommend it for commercial use without further testing, and rules out copying a real person's voice and passing audio off as genuine. Don't use these voices for either.
 
-This code is GPL-3.0-only. The recordings get a license of their own, which isn't chosen yet. Until then `scripts/voice-packs.mjs` marks every pack private, and npm refuses to publish it.
+The code and the existing Walt and Jim recordings in Baseball Legends are GPL-3.0-only. Use `--legends-gpl` only for these recordings. Each of the three packs includes the license. Without that flag the script leaves the terms unset (`UNLICENSED`). All generated packages have `private: true` to block npm publication. The GitHub source is public.
 
 ## Why packs come from npm
 
@@ -111,7 +111,7 @@ In a pack the list is `voices.json` and the files are in `audio/`. In a game's f
 
 ```sh
 npm run build
-node scripts/voice-packs.mjs baseball 1.0.0 <folder of recordings> <empty folder>
+node scripts/voice-packs.mjs baseball 1.0.0 <folder of recordings> <empty folder> --legends-gpl
 ```
 
 This splits the recordings and prints each pack's size on npm. It sends nothing. Keep a pack under 50 MB.

@@ -40,6 +40,6 @@ export function makePacks(options: {
   version: string;
   /** Last names. */
   names: readonly string[];
-  /** The license of the recordings, as npm writes it. "UNLICENSED" makes private packs. */
+  /** The license of the recordings, as npm writes it. All generated packs stay private. */
   license: string;
 }): Promise<PackInfo[]>;

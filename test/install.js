@@ -27,7 +27,7 @@ try {
     npm(
       process.cwd(),
       "pack",
-      "--workspaces",
+      ...[...names, ...unreleased].map((name) => "--workspace=@gumlark/blipit-" + name),
       "--pack-destination",
       cwd,
       "--json",
@@ -43,7 +43,13 @@ try {
     "@gumlark/blipit-tv",
     "@gumlark/blipit-voices",
   ]);
-  for (const name of [...names, ...unreleased]) checkArchive(cwd, name, packages[0].version);
+  for (const name of names) checkArchive(cwd, name, packages[0].version);
+  // A private workspace does not advance with the six public packages.
+  for (const name of unreleased) {
+    const pkg = JSON.parse(readFileSync(join("packages", name, "package.json"), "utf8"));
+    assert.equal(pkg.private, true);
+    checkArchive(cwd, name, pkg.version);
+  }
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
   npm(
     cwd,

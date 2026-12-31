@@ -1,0 +1,12 @@
+{
+  "name": "@gumlark/blipit-voices",
+  "implicitDependencies": ["@gumlark/blipit-config"],
+  "targets": {
+    "build": {
+      "command": "node scripts/build.mjs voices"
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p packages/voices"
+    }
+  }
+}

@@ -30,6 +30,8 @@ export interface ClientPolicy<T extends VisitSource> {
   page(): string;
   /** Opt in only with a list of public names. */
   diagnostics?: Diagnostics;
+  /** Only the active random ID covered by a current, disclosed browser profile permission. */
+  browserProfileId?(source: T): string | undefined;
   /** Omit this object entirely for sites without replay. */
   replay?: {
     allowed(source: T): boolean;
@@ -64,6 +66,7 @@ export function createPostHogClient<T extends VisitSource>({
   page,
   replay,
   diagnostics,
+  browserProfileId,
 }: ClientPolicy<T>) {
   const signals = approvedSignals(diagnostics);
   let owner: T | undefined;
@@ -73,6 +76,24 @@ export function createPostHogClient<T extends VisitSource>({
     permitted(source) && !source.isTest && replay?.allowed(source) === true;
   // One SDK and one active document. Only the synchronous capture below can supply event details.
   // Never forward the SDK's address bar, referrer, title, device id or person updates.
+  // A profile applies to one existing browser ID. Never promote a fallback visit
+  // or re-use a former profile ID after withdrawal, even with processing off.
+  const eligibleId = (report: T) => {
+    if (!browserProfileId || report.isTest) return;
+    try {
+      const id = browserProfileId(report);
+      if (
+        id &&
+        id === report.tabId &&
+        id !== report.visit &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+      )
+        return id;
+    } catch {
+      // Unreadable permission is never a yes.
+    }
+  };
+  let activeProfile: string | undefined;
   let recordingRequested = false;
   let sending: VisitEvent | undefined;
   let firstView: VisitEvent | undefined;
@@ -91,7 +112,16 @@ export function createPostHogClient<T extends VisitSource>({
     if (record) recordingRequested = true;
     const sessionID = report.visit;
     const bootstrap = { distinctID: report.tabId, sessionID };
+    const nextProfile = eligibleId(report);
     if (posthog.__loaded) {
+      // An ID already linked to a profile still joins it even when processing is off.
+      // Wait for the host to rotate the ID before resuming anonymous counts.
+      if (activeProfile && activeProfile === report.tabId && !nextProfile) return false;
+      if (activeProfile !== nextProfile) {
+        clearViews();
+        posthog.set_config({ person_profiles: nextProfile ? "always" : "never" });
+        activeProfile = nextProfile;
+      }
       if (posthog.get_distinct_id() !== report.tabId)
         posthog.reset({ resetDeviceID: true, bootstrap });
       if (record) posthog.startSessionRecording();
@@ -100,6 +130,7 @@ export function createPostHogClient<T extends VisitSource>({
 
     clearViews();
     owner = report;
+    activeProfile = nextProfile;
     const clicks = !report.isTest && signals.clicks;
     posthog.init(report.project.token, {
       defaults: "2026-08-30",
@@ -107,7 +138,7 @@ export function createPostHogClient<T extends VisitSource>({
       ui_host: "https://us.posthog.com",
       bootstrap,
       persistence: "memory",
-      person_profiles: "never",
+      person_profiles: activeProfile ? "always" : "never",
       ip: false,
       respect_dnt: true,
       opt_out_useragent_filter: report.isTest === true,
@@ -148,9 +179,16 @@ export function createPostHogClient<T extends VisitSource>({
       enable_recording_console_log: false,
       before_send: (event) => {
         if (!event || !permitted(report)) return null;
+        if (activeProfile !== eligibleId(report)) return null;
+        if (activeProfile && event.properties.distinct_id !== activeProfile) return null;
         if (event.event === "$snapshot") {
+          // In always mode the SDK can add initial person properties even to replay.
+          delete event.$set;
+          delete event.$set_once;
+          delete event.$unset;
           if (!recordingRequested || !canRecord(report)) return null;
           event.properties.$current_url = page();
+          event.properties.$process_person_profile = false;
           return event;
         }
         const isMetric = event.event === "$web_vitals";
@@ -163,6 +201,18 @@ export function createPostHogClient<T extends VisitSource>({
         const source = isMetric ? firstView : isClick ? currentView : sending;
         if (!source || source.distinct_id !== report.tabId) return null;
         if (!isMetric && !isClick && event.event !== source.event) return null;
+        if (
+          ["$identify", "$set", "$set_once", "$unset", "$create_alias", "$groupidentify"].includes(
+            event.event,
+          )
+        )
+          return null;
+        if (
+          ["$set", "$set_once", "$unset", "$anon_distinct_id", "$alias", "$groups"].some(
+            (key) => key in source.properties,
+          )
+        )
+          return null;
         const { $lib, $lib_version, $lib_custom_api_host } = event.properties;
         return {
           uuid: event.uuid,
@@ -175,6 +225,8 @@ export function createPostHogClient<T extends VisitSource>({
             ...pageProperties(event.event, event.properties, source),
             token: report.project.token,
             distinct_id: source.distinct_id,
+            $process_person_profile:
+              activeProfile !== undefined && activeProfile === source.distinct_id,
             $lib,
             $lib_version,
             $lib_custom_api_host,
@@ -247,6 +299,10 @@ export function createPostHogClient<T extends VisitSource>({
       clearViews();
       restoredPath = undefined;
       try {
+        if (activeProfile) {
+          posthog.set_config({ person_profiles: "never" });
+          if (!recordingRequested) posthog.reset(true);
+        }
         stopRecording();
       } finally {
         forget?.();

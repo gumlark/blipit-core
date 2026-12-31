@@ -1,0 +1,12 @@
+{
+  "name": "@gumlark/blipit-components",
+  "implicitDependencies": ["@gumlark/blipit-config"],
+  "targets": {
+    "build": {
+      "command": "node scripts/build.mjs components"
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p packages/components"
+    }
+  }
+}

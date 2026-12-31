@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
 export const names = ["components", "config", "core", "physics", "saves", "tv"];
+// Built and tested with the others, but in no release until its owner says so. Its package.json is
+// marked private, so npm refuses it. To release it, take that out and move the name up, here and
+// in release.yml.
+export const unreleased = ["voices"];
 export const archiveName = (name, version) => `gumlark-blipit-${name}-${version}.tgz`;
 
 const required = ["LICENSE", "README.md", "package.json"];
@@ -38,7 +42,8 @@ export function problems(name, version, files, read) {
   const repository = "git+https://github.com/gumlark/blipit-core.git";
   if (pkg.name !== `@gumlark/blipit-${name}`) found.push(`the name is ${pkg.name}`);
   if (pkg.version !== version) found.push(`the version is ${pkg.version}`);
-  if (pkg.private) found.push("it is marked private");
+  if (Boolean(pkg.private) !== unreleased.includes(name))
+    found.push(pkg.private ? "it is marked private" : "it isn't marked private");
   if (pkg.license !== "GPL-3.0-only") found.push(`the license is ${pkg.license}`);
   // npm refuses a trusted publisher when this address differs from the workflow's repository.
   if (pkg.repository?.url !== repository) found.push("the repository address is wrong");

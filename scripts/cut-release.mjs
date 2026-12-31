@@ -1,3 +1,4 @@
+import { names } from "./archives.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -25,12 +26,12 @@ if (import.meta.main) {
   check(current);
   const version = nextVersion(current, process.argv[2]);
   const lock = read("package-lock.json");
-  const paths = Object.keys(lock.packages).filter((path) => /^packages\/[^/]+$/.test(path));
-  assert.equal(paths.length, 6);
+  const paths = names.map((name) => "packages/" + name);
   const changes = paths.map((path) => {
     const entry = lock.packages[path];
     const file = path + "/package.json";
     const pkg = read(file);
+    assert(entry, "Missing lock entry for " + path);
     assert.equal(entry.name, pkg.name);
     assert.equal(entry.version, current, "Stale lockfile for " + path);
     entry.version = version;

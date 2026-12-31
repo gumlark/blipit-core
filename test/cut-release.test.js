@@ -1,3 +1,4 @@
+import { names } from "../scripts/archives.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -22,9 +23,17 @@ test("cut updates only the six shared versions and rejects drift before writing"
   mkdirSync(join(cwd, "scripts"));
   copy("scripts/cut-release.mjs");
   copy("scripts/release.mjs");
+  copy("scripts/archives.mjs");
   copy("package-lock.json");
   const lock = read("package-lock.json");
-  const paths = Object.keys(lock.packages).filter((path) => /^packages\/[^/]+$/.test(path));
+  const paths = names.map((name) => "packages/" + name);
+  assert.equal(paths.length, 6);
+  const local = { name: "internal", private: true, version: "9.9.9" };
+  mkdirSync(join(cwd, "packages/internal"), { recursive: true });
+  const manifest = join(cwd, "packages/internal/package.json");
+  writeFileSync(manifest, JSON.stringify(local));
+  lock.packages["packages/internal"] = { ...local };
+  const original = JSON.stringify(lock);
   const expected = new Map();
   for (const path of paths) {
     mkdirSync(join(cwd, path), { recursive: true });
@@ -41,8 +50,12 @@ test("cut updates only the six shared versions and rejects drift before writing"
   assert.throws(run);
   for (const file of expected.keys())
     assert.deepEqual(read(file), JSON.parse(readFileSync(file, "utf8")));
-  copy("package-lock.json");
+  writeFileSync(join(cwd, "package-lock.json"), original);
+  writeFileSync(manifest, JSON.stringify({ ...local, private: false }));
+  assert.throws(run);
+  writeFileSync(manifest, JSON.stringify(local));
   run();
+  assert.deepEqual(read("packages/internal/package.json"), local);
   assert.deepEqual(read("package-lock.json"), lock);
   for (const [file, pkg] of expected) assert.deepEqual(read(file), pkg);
 });

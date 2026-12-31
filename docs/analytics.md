@@ -63,3 +63,11 @@ Web Vitals can include `inp_component`, `lcp_component` and `cls_component` when
 The SDK sends each approved payload once. A failed delivery can lose a measurement. Automatic retries reuse previously approved payloads after consent changes. Core disables the SDK retry queue before the first host event and pins the optional peer because this switch uses an SDK internal. Run the real SDK opt-out regression before upgrading or replacing that switch.
 
 Replay stays off unless a host provides its own `replay.allowed`, `maskText` and `maskAttribute` policy and explicitly calls `await client.startRecording(source)`. Call `client.stopRecording()` immediately on withdrawal. Tests cannot record. Keep replay permission independent from anonymous counts. No other entry point imports the recorder.
+
+### Optional browser profiles
+
+Profiles are off by default. Providing `replay.allowed` alone never enables them. A host can supply `browserProfileId(source)` returning its existing random UUIDv7 only while explicit browser recognition permission and verified retention controls apply. Return undefined for all other visits, including staging. Core checks it against the current ID at initialization and delivery. The host must never return a tab or session ID.
+
+On either boundary, discard queued work, rotate the browser, tab and session IDs and stop the old recorder before resuming. Never attach an earlier visit, identify a user, alias IDs or copy an ID through a save. An event carrying a previously profiled ID can still join that profile even with processing disabled. Withdrawal therefore needs a new ID. Deleting a cookie does not delete a server profile.
+
+The SDK uses memory and enables person processing only for the approved browser. The sender strips automatic person updates. There are no names, login IDs or custom profile properties. [PostHog keeps profiles until deleted](https://posthog.com/docs/privacy/data-storage#data-retention). Do not deploy this option without a published policy and verified server-side deletion schedule.

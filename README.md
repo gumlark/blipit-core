@@ -58,6 +58,7 @@ Each [release](https://github.com/gumlark/blipit-core/releases) contains the six
 - [@gumlark/blipit-core](packages/core) contains the sport directory and portable progress. Use the /progress entry for games that want only the data APIs. Version 0.3 static UI imports still work through a compatibility build.
 - [@gumlark/blipit-components](packages/components) contains the React header, footer and brand, static sport card and theme tokens. It includes the [BlipIt mustache](packages/components/brand/mustache.svg), [wordmark](packages/components/brand/wordmark.svg) and [favicon](packages/components/brand/favicon.svg). Use the unadorned cream curl and gold nose for the family. Use the sport-specific cap or helmet on each game. Preserve the path shapes, colors and aspect ratios.
 - [@gumlark/blipit-tv](packages/tv) provides React broadcast controls, settings, sound, seating, replay, keyboard, idle and fullscreen behavior.
+- [@gumlark/blipit-voices](packages/voices) finds, plays and saves the recorded announcers, whose voices are made by AI, and holds the shared names of players. It isn't released yet: `unreleased` in scripts/archives.mjs keeps it out of releases.
 - [@gumlark/blipit-config](packages/config) supplies shared TypeScript, Prettier and ESLint presets for development.
 
 Use `npm run check` before release. Review keyboard focus, touch targets, narrow and wide layouts, names and contrast for UI changes. The workflow publishes the six checked archives together.

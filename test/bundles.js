@@ -61,6 +61,13 @@ export async function verifyBundles(cwd) {
     ],
     ["core", "sports", /progress\.js/, /dist\/index/],
     ["config/prettier", "default", /prettier\.js/, /eslint|typescript/],
+    [
+      "voices",
+      "createVoiceLibrary",
+      /voices\/dist\/library/,
+      /names\.js|build\.js|saved\.js|react/,
+    ],
+    ["voices/names", "LAST_NAMES", /voices\/dist\/names/, /library|build\.js/],
     ["saves", "extension", /saves\/index/, /components|config|progress/],
   ];
   for (const [entry, name, required, excluded] of cases) {

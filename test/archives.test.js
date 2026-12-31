@@ -59,6 +59,21 @@ test("tokens, keys and personal details are caught in any file", () => {
   ])
     assert.equal(check({ "dist/index.js": text }).length, 1, text);
 });
+test("a package that waits for its owner's word stays private", () => {
+  const files = {
+    LICENSE: "",
+    "README.md": "",
+    "package.json": JSON.stringify({
+      ...pkg,
+      name: "@gumlark/blipit-voices",
+      repository: { ...pkg.repository, directory: "packages/voices" },
+    }),
+  };
+  const read = (file) => files[file];
+  assert.deepEqual(problems("voices", "1.2.3", Object.keys(files), read), [
+    "it isn't marked private",
+  ]);
+});
 test("a wrong manifest is caught", () => {
   for (const change of [
     { version: "1.2.4" },

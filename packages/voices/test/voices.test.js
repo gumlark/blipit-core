@@ -85,7 +85,7 @@ test("choosing recording terms does not make any pack publishable", () =>
       assert.equal(pkg.license, "GPL-3.0-only");
       assert.deepEqual(
         await readFile(join(place, "LICENSE")),
-        await readFile(new URL("../packages/voices/LICENSE", import.meta.url)),
+        await readFile(new URL("../LICENSE", import.meta.url)),
       );
       assert.match(
         await readFile(join(place, "README.md"), "utf8"),

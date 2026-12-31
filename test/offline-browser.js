@@ -14,7 +14,10 @@ export async function checkOffline(browser) {
       write: false,
     })
   ).outputFiles[0].text;
-  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const ctx = await browser.newContext({
+    serviceWorkers: "block",
+    userAgent: "Mozilla/5.0 (Macintosh) Chrome/143.0",
+  });
   const attempts = [],
     requests = [],
     unexpected = [];
@@ -22,7 +25,7 @@ export async function checkOffline(browser) {
   const base = "https://legends.blipit.net/";
   await ctx.route("**/*", async (r) => {
     const req = r.request();
-    if (req.url() === base)
+    if (req.url() === base || req.url() === "https://dynasty.blipit.net/")
       return r.fulfill({ contentType: "text/html", body: "<title>offline</title>" });
     if (req.url() === "https://e.gumlark.com/i/v1/analytics/events") {
       const headers = {
@@ -53,6 +56,7 @@ export async function checkOffline(browser) {
     return r.abort();
   });
   try {
+    await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { value: false }));
     const first = await ctx.newPage();
     const start = async (p, online = false) => {
       await p.addScriptTag({ content: js });
@@ -62,7 +66,7 @@ export async function checkOffline(browser) {
         Date.now = () => window.clock;
         Object.defineProperty(navigator, "onLine", { get: () => window.connected });
         window.q = window.Blip.createOfflineQueue({
-          app: "legends",
+          app: window.location.hostname.startsWith("dynasty.") ? "dynasty" : "legends",
           token: "phc_fixture",
           grant: () => ({
             production: true,
@@ -127,6 +131,41 @@ export async function checkOffline(browser) {
     assert.equal(requests[0].options.disable_skew_correction, true);
     assert.notEqual(requests[1].uuid, requests[2].uuid);
     assert.doesNotMatch(JSON.stringify(requests), /private|session_id|\$snapshot|\$set/);
+    // Hold the actual delivery lock while a second tab revokes the grant.
+    await first.evaluate(async () => {
+      window.connected = false;
+      window.q.track("screen_viewed", { screen: "home" });
+      await window.q.flush();
+    });
+    await second.evaluate(
+      () =>
+        new Promise((ready) => {
+          void navigator.locks.request(
+            "blipit:offline:legends",
+            () =>
+              new Promise((release) => {
+                window.unlock = release;
+                ready();
+              }),
+          );
+        }),
+    );
+    await first.evaluate(() => {
+      window.connected = true;
+      window.draining = window.q.flush();
+    });
+    await second.evaluate(() => {
+      localStorage.removeItem("ok");
+      window.unlock();
+    });
+    await first.evaluate(async () => {
+      await window.draining;
+      await window.q.flush();
+    });
+    assert.equal(requests.length, 3);
+    await second.evaluate(() => localStorage.setItem("ok", "yes"));
+    await first.evaluate(() => window.q.flush());
+    assert.equal(requests.length, 3);
     await second.close();
     await first.evaluate(async () => {
       const add = async () => {
@@ -158,6 +197,28 @@ export async function checkOffline(browser) {
       window.q.close();
     });
     assert.equal(requests.length, 3);
+    const hockey = await ctx.newPage();
+    await hockey.goto("https://dynasty.blipit.net/");
+    await hockey.evaluate((id) => {
+      localStorage.setItem("id", id);
+      localStorage.setItem("ok", "yes");
+    }, id);
+    await start(hockey);
+    await hockey.evaluate(async () => {
+      window.q.track("screen_viewed", { screen: "home" });
+      await window.q.flush();
+      sessionStorage.setItem("blipit:count", "test");
+      window.connected = true;
+      await window.q.flush();
+    });
+    assert.equal(requests.length, 3);
+    await hockey.evaluate(async () => {
+      sessionStorage.clear();
+      await window.q.flush();
+      window.q.close();
+    });
+    assert.equal(requests.length, 4);
+    assert.equal(requests[3].properties.app, "dynasty");
     assert.deepEqual(unexpected, []);
   } finally {
     await ctx.close();

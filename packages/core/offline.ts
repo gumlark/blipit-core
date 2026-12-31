@@ -135,12 +135,22 @@ export function createOfflineQueue({ app, token, grant }: Options) {
     inflight: AbortController | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending = 0;
-  const inScope = () =>
-    ["legends", "dynasty"].includes(app) &&
-    location.protocol === "https:" &&
-    !location.port &&
-    host.includes(location.hostname) &&
-    !new URLSearchParams(location.search).has("count");
+  const inScope = () => {
+    try {
+      return (
+        ["legends", "dynasty"].includes(app) &&
+        location.protocol === "https:" &&
+        !location.port &&
+        host.includes(location.hostname) &&
+        !navigator.webdriver &&
+        !/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) &&
+        !new URLSearchParams(location.search).has("count") &&
+        !sessionStorage.getItem("blipit:count")
+      );
+    } catch {
+      return false;
+    }
+  };
   const current = () => {
     try {
       if (
@@ -332,7 +342,14 @@ export function createOfflineQueue({ app, token, grant }: Options) {
         () =>
           new Promise<void>((resolve) => {
             const req = indexedDB.deleteDatabase(name);
-            req.onsuccess = req.onblocked = req.onerror = () => resolve();
+            const timer = setTimeout(resolve, 3000);
+            req.onsuccess =
+              req.onblocked =
+              req.onerror =
+                () => {
+                  clearTimeout(timer);
+                  resolve();
+                };
           }),
       );
     } catch {

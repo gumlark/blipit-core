@@ -77,3 +77,24 @@ it("keeps storage failures off the game path and drops a closing tab's pending w
   await queue.flush();
   expect(fetch).not.toHaveBeenCalled();
 });
+it("does not read a database opened after the host withdrew permission", async () => {
+  const { queue, open, grant } = fixture();
+  await queue.flush();
+  const wait = Promise.withResolvers<void>();
+  const get = vi.fn();
+  const db = { transaction: vi.fn(() => ({ objectStore: () => ({ get }) })), close: vi.fn() };
+  const request = { result: db, onsuccess: () => {} };
+  open.mockImplementationOnce(() => {
+    wait.resolve();
+    return request as never;
+  });
+  const attempt = queue.flush();
+  await wait.promise;
+  grant.mockReturnValue({ ...grant(), expiresAt: 1 });
+  request.onsuccess();
+  await attempt;
+  expect(get).not.toHaveBeenCalled();
+  expect(db.close).toHaveBeenCalledOnce();
+  expect(fetch).not.toHaveBeenCalled();
+  queue.close();
+});

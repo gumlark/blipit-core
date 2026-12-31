@@ -1,3 +1,11 @@
+## 0.13.2 (2026-12-31)
+
+### Changes
+
+- Run package-specific Node and Vitest suites through Nx ([#23](https://github.com/gumlark/blipit-core/pull/23))
+- Share Walt and Jim references and move baseball recording tools into Core ([#27](https://github.com/gumlark/blipit-core/pull/27))
+- Preserve eligible offline events during browser clearance ([#28](https://github.com/gumlark/blipit-core/pull/28))
+
 ## 0.13.1 (2026-12-31)
 
 ### Release verification

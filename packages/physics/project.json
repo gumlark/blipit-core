@@ -5,7 +5,7 @@
     "typecheck": {
       "command": "tsc --noEmit -p packages/physics"
     },
-    "smoke": {
+    "test": {
       "command": "node --test packages/physics/physics.test.js"
     }
   }

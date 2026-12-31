@@ -1,9 +1,16 @@
-# Nx adoption plan
+# Local Nx checks
 
-Keep npm workspaces, the public packages and the shared version. Add a pinned local Nx CLI and use its [project graph](https://nx.dev/docs/reference/project-configuration) for the six workspaces. Model TypeScript presets and the Components assets copied by Core explicitly. Config ships JSON presets, so keep project metadata out of its archive.
+Run `npm ci --ignore-scripts` on Node 24. npm still links the workspaces. The pinned Nx CLI schedules local tasks with two workers. It uses no remote cache. No global CLI, account or access token is needed.
 
-Only Core, Components and TV emit files. Give each build sole ownership of its dist tree. Include source, assets, upstream inputs, tooling, lockfile and runtime in [cache keys](https://nx.dev/docs/reference/inputs). Run independent work in parallel with a small worker limit. Measure clean builds and local restoration against the existing serial build. Nx adds install and startup cost and a fresh runner has no warm cache.
+- `npm run build` builds Core, Components and TV. Each owns its dist tree. Core copies Components source assets before compiling PostHog. The two builds can run independently.
+- `npm run typecheck` checks four package projects and runs the shared consumer type test after Core has built its declarations.
+- `npm run affected -- --base=origin/main --head=HEAD` runs the available build, typecheck, test and smoke targets for a committed change. Omit head to include local edits. Try `npm run affected -- --files=packages/components/theme.css` to exercise both Components and Core. Physics has a Node test and Saves has a focused file smoke test. Shared suites still need the full gate.
+- `npm run check`, `npm run test:install` and `npm run test:browser` remain required. Use them when history is shallow, the base is uncertain or a change spans packages. CI always runs all three. Browser, archive, release and approval actions are never cached.
 
-Use [affected selection](https://nx.dev/docs/features/ci-features/affected) for local iteration. Shallow CI checkouts and cross-package tests make filtering required checks unsafe. Keep full lint, formatting, type, unit, archive, consumer, browser and accessibility checks. Never cache packaging, release or approval actions. No cloud service or remote cache.
+## Maintaining the graph
 
-Verify direct, dependent, asset and global changes, clean installs with lifecycle scripts disabled, restoration after deleting outputs and byte equality of all six archives. Prepare version PR automation separately for owner review.
+npm manifests supply the projects. Use [explicit dependencies](https://nx.dev/docs/reference/project-configuration) for reads that npm cannot see. Config supplies presets for the four TypeScript projects. Config ships JSON files, so keep project metadata out of its directory. Core also depends on Components for CSS, declarations and brand assets. Saves stands alone.
+
+Keep [cache inputs](https://nx.dev/docs/reference/inputs) aligned with the files a task reads. The keys include project and upstream files, shared scripts and tests, manifests, lockfile, Node version and platform. Git ignores generated files. Use `npm run build -- --skip-nx-cache` to rebuild from source. A new runner starts cold and pays the CLI startup cost. Repeated builds, including Storybook during one CI job, can restore the local outputs.
+
+A private workspace can supply build, typecheck and test scripts in its own package.json. Declare `private: true`, keep generated files in dist and list any implicit dependencies. The full test run includes workspace tests alongside the root suites. Only the six reviewed public packages enter the clean consumer installation and release artifact. Test private imports separately.

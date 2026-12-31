@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-config",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "author": "Gumlark <hello@gumlark.com>",
   "type": "module",
   "license": "GPL-3.0-only",

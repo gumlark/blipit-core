@@ -251,7 +251,8 @@ class RecordingTests(unittest.TestCase):
         for row in rows:
             self.assertEqual(row["lines"][0], ["1", LEADS["1"]])
             self.assertEqual(row["lines"][-1], ["1", TAIL])
-            self.assertTrue(row["voices"]["1"].endswith("/jim.flac"))
+            self.assertEqual(row["voices"]["1"], "packages/voices/recorded/references/jim.flac")
+            self.assertTrue((Path(__file__).resolve().parents[4] / row["voices"]["1"]).is_file())
             self.assertTrue(all(role == "1" for role, _ in row["lines"]))
         for index in (0, 4):
             words = [s for row in rows[index:index + 4] for _, s in row["lines"][1:-1]]

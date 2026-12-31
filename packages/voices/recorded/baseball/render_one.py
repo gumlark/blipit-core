@@ -71,7 +71,7 @@ def select(sheet, number):
     if len(voices) != 1 or not row["lines"] or any(r not in voices for r, _ in row["lines"]):
         raise ValueError("A compact scene must contain one speaker")
     for role, name in voices.items():
-        if name not in {(HERE / (v + ".flac")).relative_to(ROOT).as_posix()
+        if name not in {(HERE.parent / "references" / (v + ".flac")).relative_to(ROOT).as_posix()
                         for v in VOICES.get(role, set())}:
             raise ValueError("Unexpected reference voice")
     return row, path

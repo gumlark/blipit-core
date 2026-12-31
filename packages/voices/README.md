@@ -2,7 +2,7 @@
 
 Recorded announcers for BlipIt games. This package is the code: the names of made-up players, finding and playing takes, saving them for offline games, and the format of a voice pack. It holds no audio.
 
-Use the same player across sports. [Make packs for a game](#make-packs-for-a-game) covers the shared steps. [Baseball Legends](#baseball-legends) is the first published collection. Its announcers are Walt Brannigan, who calls the play, and Jim Calder, who adds color.
+Use the same player across sports. [Make packs for a game](#make-packs-for-a-game) covers the shared steps. [Baseball Legends](#baseball-legends) is the first published collection. Walt Brannigan calls the play and Jim Calder adds color in Baseball Legends. The same two announcers are planned for hockey. Both games share [Walt and Jim's voice references](https://github.com/gumlark/blipit-core/tree/main/packages/voices/recorded/references). Each game records and versions its own calls.
 
 ## Voices made by AI
 
@@ -132,6 +132,6 @@ The builder accepts `baseball` and `hockey`. It writes private, unlicensed candi
 
 ### Baseball Legends
 
-Follow the [baseball recording guide](https://github.com/gumlark/blipit-core/tree/main/packages/voices/recorded/baseball) for the dialogue planner, voice references, recording scripts, review steps and release procedure. These tools stay out of the player package.
+Follow the [baseball recording guide](https://github.com/gumlark/blipit-core/tree/main/packages/voices/recorded/baseball) for the dialogue planner, recording scripts, review steps and release procedure. These tools stay out of the player package.
 
 For the approved Legends recordings, append `--legends-gpl` to the private build command. Only for an authorized public baseball release, append `--release-baseball` after it. Neither command publishes anything. Other collections need their own recording rights, attribution and release approval.

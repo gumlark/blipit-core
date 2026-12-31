@@ -19,16 +19,13 @@ On a POSIX shell use `export BLIPIT_LEGENDS=/path/to/blipit-legends` and `export
 
 The existing Walt Brannigan and Jim Calder recordings in `public/broadcast/booth/` use the same [GPL-3.0-only license](../../../../LICENSE) as Baseball Legends. This applies to the audio. The table below lists the separate licenses of the tools.
 
-The TV and Radio announcers in `public/broadcast/booth/` are performances made ahead of time by a voice model. Nothing here runs in the game or in a build; the published packs supply the MP3s.
+Use the [shared Walt and Jim references](../references/README.md) for the baseball planner. The TV and Radio announcers in `public/broadcast/booth/` are performances made ahead of time by a voice model. Nothing here runs in the game or in a build; the published packs supply the MP3s.
 
-| Part                                 | What it is                                                                                                                                                | License                        |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `walt-tv.flac`                       | Walt, calm, invented from a written description with Qwen3-TTS 1.7B VoiceDesign, reading lines written for this project                                   | Apache-2.0 (model)             |
-| `jim.flac`                           | Jim, one warm remark and two excited ones, invented from a written description with Maya1 (sound decoded by SNAC), reading lines written for this project | Apache-2.0 (Maya1), MIT (SNAC) |
-| `walt-tv-big.flac`                   | Walt when something happens, from his own liveliest calls below                                                                                           | MIT (model)                    |
-| VibeVoice-1.5B, Transformers version | Performs our script in those two voices                                                                                                                   | MIT                            |
-| Parakeet, through sherpa-onnx        | Speech recognition, used only to find and check lines                                                                                                     | CC BY 4.0                      |
-| CAM++, from Chatterbox's weights     | Tells speakers apart, used only to leave out cuts that drift from the announcer's voice                                                                   | MIT, Apache-2.0                |
+| Part                                 | What it is                                                                              | License         |
+| ------------------------------------ | --------------------------------------------------------------------------------------- | --------------- |
+| VibeVoice-1.5B, Transformers version | Performs our script in those two voices                                                 | MIT             |
+| Parakeet, through sherpa-onnx        | Speech recognition, used only to find and check lines                                   | CC BY 4.0       |
+| CAM++, from Chatterbox's weights     | Tells speakers apart, used only to leave out cuts that drift from the announcer's voice | MIT, Apache-2.0 |
 
 No recording, name or catchphrase of a real announcer was used. Microsoft describes VibeVoice as meant for research and asks that listeners are told a voice is artificial; the project's owner chose to use it, and the credits page says that the announcers' voices are made by AI.
 

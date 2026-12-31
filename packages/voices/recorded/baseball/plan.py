@@ -31,7 +31,7 @@ def scene(out, seed, index, role, voice, lines):
         "out": (out / f"take-{seed}-{index:04}.wav").as_posix(),
         "seed": seed + index,
         "max": 175 + sum(len(s) * 2 for s in roll),
-        "voices": {role: (HERE / (voice + ".flac")).relative_to(HERE.parents[3]).as_posix()},
+        "voices": {role: (HERE.parent / "references" / (voice + ".flac")).relative_to(HERE.parents[3]).as_posix()},
         "cfg": 1.3 if role == "1" else 1.4,
         "lines": [[role, s] for s in roll],
     }

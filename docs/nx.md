@@ -14,3 +14,9 @@ npm manifests supply the projects. Use [explicit dependencies](https://nx.dev/do
 Keep [cache inputs](https://nx.dev/docs/reference/inputs) aligned with the files a task reads. The keys include project and upstream files, shared scripts and tests, manifests, lockfile, Node version and platform. Git ignores generated files. Use `npm run build -- --skip-nx-cache` to rebuild from source. A new runner starts cold and pays the CLI startup cost. Repeated builds, including Storybook during one CI job, can restore the local outputs.
 
 A private workspace can supply build, typecheck and test scripts in its own package.json. Declare `private: true`, keep generated files in dist and list any implicit dependencies. The full test run includes workspace tests alongside the root suites. Only the six reviewed public packages enter the clean consumer installation and release artifact. Test private imports separately.
+
+## Test migration plan
+
+Move single-package Node and Vitest suites beside their owning packages and run them through the Nx test target. Use one Vitest worker per package to stay within the two-worker Nx limit. Keep tests uncached and build required outputs before running them. Preserve the combined unit command.
+
+Keep the cross-package game, boundary and tooltip checks, archive policies and release simulation in the root suite. Always run that suite in CI, along with fresh consumer installation, Storybook, browser and accessibility checks. Compare test inventories and run focused affected selections before review.

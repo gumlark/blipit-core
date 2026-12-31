@@ -2,12 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const names = ["components", "config", "core", "physics", "saves", "tv"];
+import { names } from "./archives.mjs";
 const version = process.env.VERSION;
 assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 const dirs = readdirSync("packages", { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
+  .filter(
+    (name) =>
+      JSON.parse(readFileSync(join("packages", name, "package.json"), "utf8")).private !== true,
+  )
   .sort();
 assert.deepEqual(dirs, names, "Update the release list when adding or removing a package.");
 for (const name of names) {

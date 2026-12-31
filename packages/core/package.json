@@ -29,6 +29,10 @@
       "types": "./analytics.d.ts",
       "default": "./analytics.js"
     },
+    "./offline": {
+      "types": "./dist/offline.d.ts",
+      "default": "./dist/offline.js"
+    },
     "./posthog": {
       "types": "./dist/posthog.d.ts",
       "default": "./dist/posthog.js"
@@ -55,9 +59,13 @@
     "**/*.css"
   ],
   "peerDependencies": {
+    "@posthog/core": "^1.74.2",
     "posthog-js": "1.467.6"
   },
   "peerDependenciesMeta": {
+    "@posthog/core": {
+      "optional": true
+    },
     "posthog-js": {
       "optional": true
     }

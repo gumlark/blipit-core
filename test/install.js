@@ -58,6 +58,7 @@ try {
     "--no-fund",
     "--ignore-scripts",
     ...packages.map((p) => "./" + p.filename),
+    "@posthog/core@1.74.2",
     "react@19",
     "styled-components@6.3.11",
     "eslint@10",
@@ -76,6 +77,9 @@ try {
  const expected={game:"legends",kind:"progress",schemaVersion:1};
  const input=await encodeFile({...expected,data:{value:3}});
  if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
+ import {createOfflineQueue} from "@gumlark/blipit-core/offline";
+ if(typeof createOfflineQueue!=="function")throw Error("missing offline queue export");
+ if(!import.meta.resolve("@gumlark/blipit-core/offline").endsWith("/dist/offline.js"))throw Error("missing offline queue");
  if(!import.meta.resolve("@gumlark/blipit-core/posthog").endsWith("/dist/posthog.js")) throw Error("missing PostHog entry");
  import {createAnalytics} from "@gumlark/blipit-core/analytics";
  let counted=0;

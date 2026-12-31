@@ -2,8 +2,9 @@
   "extends": "../config/browser.json",
   "compilerOptions": {
     "outDir": "dist",
+    "rootDir": ".",
     "declaration": true,
     "types": []
   },
-  "include": ["posthog.ts"]
+  "include": ["posthog.ts", "offline.ts"]
 }

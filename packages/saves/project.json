@@ -3,7 +3,8 @@
   "implicitDependencies": [],
   "targets": {
     "smoke": {
-      "command": "node --test test/files.test.js"
+      "command": "node --test test/files.test.js",
+      "inputs": ["default"]
     }
   }
 }

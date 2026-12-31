@@ -1,0 +1,42 @@
+{
+  "name": "@gumlark/blipit-voices",
+  "version": "0.13.0",
+  "author": "Gumlark <hello@gumlark.com>",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gumlark/blipit-core.git",
+    "directory": "packages/voices"
+  },
+  "homepage": "https://github.com/gumlark/blipit-core/tree/main/packages/voices#readme",
+  "bugs": {
+    "url": "https://github.com/gumlark/blipit-core/issues"
+  },
+  "description": "Recorded announcers for BlipIt games: names, picking takes, playing and saving them",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./names": {
+      "types": "./dist/names.d.ts",
+      "default": "./dist/names.js"
+    },
+    "./build": {
+      "types": "./build.d.ts",
+      "default": "./build.js"
+    }
+  },
+  "files": [
+    "dist",
+    "build.js",
+    "build.d.ts",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false
+}

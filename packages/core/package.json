@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-core",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "BlipIt sport directory, portable backup envelopes and browser handoff",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",
@@ -29,6 +29,10 @@
       "types": "./analytics.d.ts",
       "default": "./analytics.js"
     },
+    "./offline": {
+      "types": "./dist/offline.d.ts",
+      "default": "./dist/offline.js"
+    },
     "./posthog": {
       "types": "./dist/posthog.d.ts",
       "default": "./dist/posthog.js"
@@ -55,9 +59,13 @@
     "**/*.css"
   ],
   "peerDependencies": {
+    "@posthog/core": "^1.74.2",
     "posthog-js": "1.467.6"
   },
   "peerDependenciesMeta": {
+    "@posthog/core": {
+      "optional": true
+    },
     "posthog-js": {
       "optional": true
     }

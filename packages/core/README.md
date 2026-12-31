@@ -48,3 +48,5 @@ For new UI imports use @gumlark/blipit-components. Use @gumlark/blipit-core/prog
 ## Optional event hook
 
 Import `createAnalytics` from `@gumlark/blipit-core/analytics`. It has no provider, browser or React dependency. Call the hook from an existing navigation or game action. Without both an explicit policy and a sender it does nothing. See [the event reference](https://github.com/gumlark/blipit-core/blob/main/docs/analytics.md).
+
+See [offline game counts](https://github.com/gumlark/blipit-core/blob/main/docs/offline-analytics.md) for the optional consent-bound browser queue. It never starts automatically.

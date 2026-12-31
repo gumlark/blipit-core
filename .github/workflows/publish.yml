@@ -7,6 +7,10 @@ on:
         description: Version of an existing GitHub Release, e.g. 0.12.0
         type: string
         required: true
+      baseball:
+        description: Use the separate three-pack baseball recording release
+        type: boolean
+        default: false
       stage:
         description: Send the archives to npm, where a maintainer approves them
         type: boolean
@@ -36,7 +40,8 @@ jobs:
       - name: Check the archives without sending them
         env:
           VERSION: ${{ inputs.version }}
-        run: node scripts/npm-stage.mjs "$VERSION"
+          PACKS: ${{ inputs.baseball && '--baseball' || '' }}
+        run: node scripts/npm-stage.mjs "$VERSION" ${PACKS:+"$PACKS"}
   stage:
     needs: check
     if: inputs.stage && github.ref == 'refs/heads/main'
@@ -57,5 +62,6 @@ jobs:
       - name: Put the archives up for approval
         env:
           VERSION: ${{ inputs.version }}
+          PACKS: ${{ inputs.baseball && '--baseball' || '' }}
           ONLY: ${{ inputs.only }}
-        run: node scripts/npm-stage.mjs "$VERSION" --stage ${ONLY:+"--only=$ONLY"}
+        run: node scripts/npm-stage.mjs "$VERSION" ${PACKS:+"$PACKS"} --stage ${ONLY:+"--only=$ONLY"}

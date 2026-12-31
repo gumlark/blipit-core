@@ -1,6 +1,6 @@
 # Releases on npm
 
-The six packages are `@gumlark/blipit-core`, `-components`, `-tv`, `-saves`, `-physics` and `-config`. npm gets the exact archives of a [GitHub Release](ci.md#build-and-release), never a separate build. Sending them only [puts them up for approval](https://docs.npmjs.com/staged-publishing). A maintainer approves with two-factor sign-in, and only then can anyone install them. No npm token is stored anywhere.
+The seven packages are `@gumlark/blipit-core`, `-components`, `-tv`, `-saves`, `-physics`, `-config` and `-voices`. npm gets the exact archives of a [GitHub Release](ci.md#build-and-release), never a separate build. Sending them only [puts them up for approval](https://docs.npmjs.com/staged-publishing). A maintainer approves with two-factor sign-in, and only then can anyone install them. No npm token is stored anywhere.
 
 A version on npm can't be replaced, and it can hardly be taken back. Get the owner's go before sending the first release, because npm shows a public placeholder, `0.0.0-stage`, as soon as a new name is sent.
 
@@ -16,14 +16,20 @@ node scripts/npm-stage.mjs 0.11.1
 node scripts/npm-stage.mjs 0.11.1 --stage
 ```
 
-Approve the six versions on npmjs.com under Staged Packages, then run `npm logout`.
+Approve the seven versions on npmjs.com under Staged Packages, then run `npm logout`.
+
+## Voices
+
+The shared code module joins the fixed group from 0.13.0. Its first staging uses `node scripts/npm-stage.mjs 0.13.0 --stage --only=voices` from the corresponding tag. For older releases, run the script from their own tag, where the archive list contains six names.
+
+Keep baseball recordings out of the shared group. Use the [pack builder](../packages/voices/README.md#make-packs) at a reviewed Core tag and record the Legends source commit. Check the three installed archives against the source, including license, metadata, every recording and the download budgets. Attach the checked tarballs and SHA256SUMS to a separate GitHub Release tagged `voices-baseball-v<version>`. Verify the downloaded assets before staging each with `npm stage publish ./file.tgz --access public --ignore-scripts`. For future stages through publish.yml select Baseball with the recording version. Locally, use the same checks with `node scripts/npm-stage.mjs 1.0.0 --baseball`. Review all names, versions and digests in Staged Packages before approval.
 
 ## Trust the workflow
 
 Do this when the second release is ready on GitHub. npm forgets a trusted workflow that hasn't published within two days, and publishing includes the approval.
 
 1. In the GitHub repository, create the environment `npm` and allow only the branch `main` to use it.
-2. For each of the six packages, let `publish.yml` send versions for approval, and nothing else:
+2. For each of the seven packages, let `publish.yml` send versions for approval, and nothing else:
 
 ```sh
 npm trust github @gumlark/blipit-core --file publish.yml --repo gumlark/blipit-core --env npm --allow-stage-publish --yes
@@ -40,7 +46,7 @@ npm access set mfa=publish @gumlark/blipit-core
 
 1. Make the GitHub Release as described in [Build and release](ci.md#build-and-release).
 2. Run **Put a release up for approval on npm** from main with its version. Leave Stage unchecked for a rehearsal.
-3. Compare and approve the six versions on npmjs.com under Staged Packages. npm adds a [provenance statement](https://docs.npmjs.com/generating-provenance-statements) that names this workflow. The archives themselves were built and tested by the release workflow.
+3. Compare and approve the seven versions on npmjs.com under Staged Packages. npm adds a [provenance statement](https://docs.npmjs.com/generating-provenance-statements) that names this workflow. The archives themselves were built and tested by the release workflow.
 
 Each package is approved on its own. If sending stops halfway, name the packages that are left in Only. A version that is already public is skipped, but one that waits for approval is refused.
 

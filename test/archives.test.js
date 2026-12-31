@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { problems } from "../scripts/archives.mjs";
+import { names, problems } from "../scripts/archives.mjs";
 
 const pkg = {
   name: "@gumlark/blipit-tv",
@@ -58,6 +58,10 @@ test("tokens, keys and personal details are caught in any file", () => {
     "someone@" + "example.com",
   ])
     assert.equal(check({ "dist/index.js": text }).length, 1, text);
+});
+test("the shared group contains the seven code packages and no recordings", () => {
+  assert.deepEqual(names, ["components", "config", "core", "physics", "saves", "tv", "voices"]);
+  assert.deepEqual(check({}, { private: true }), ["it is marked private"]);
 });
 test("a wrong manifest is caught", () => {
   for (const change of [

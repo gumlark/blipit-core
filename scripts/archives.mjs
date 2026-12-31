@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-export const names = ["components", "config", "core", "physics", "saves", "tv"];
+export const names = ["components", "config", "core", "physics", "saves", "tv", "voices"];
+export const baseballNames = ["voices-baseball", "voices-baseball-names", "voices-baseball-extra"];
 export const archiveName = (name, version) => `gumlark-blipit-${name}-${version}.tgz`;
 
 const required = ["LICENSE", "README.md", "package.json"];
@@ -64,6 +65,46 @@ export function checkArchive(dir, name, version) {
   for (const entry of entries) assert.match(entry, /^package\/[^\\]+$/, file + ": " + entry);
   const files = entries.map((entry) => entry.slice("package/".length));
   const read = (path) => tar(dir, "-xzOf", file, "package/" + path);
-  assert.deepEqual(problems(name, version, files, read), [], file);
+  if (baseballNames.includes(name)) {
+    // No installation or execution of downloaded package code in the staging job.
+    const meta = JSON.parse(read("package.json"));
+    assert.equal(meta.name, "@gumlark/blipit-" + name);
+    assert.equal(meta.version, version);
+    assert.equal(meta.license, "GPL-3.0-only");
+    assert.equal(meta.repository.url, "git+https://github.com/gumlark/blipit-core.git");
+    for (const field of [
+      "private",
+      "scripts",
+      "publishConfig",
+      "dependencies",
+      "optionalDependencies",
+      "peerDependencies",
+      "bundledDependencies",
+    ])
+      assert.ok(!Object.hasOwn(meta, field), field);
+    const list = JSON.parse(read("voices.json"));
+    const stems = new Set([
+      ...Object.values(list.clips).flatMap(Object.values),
+      ...Object.values(list.alternates ?? {})
+        .flatMap(Object.values)
+        .flat(),
+    ]);
+    assert.ok(stems.size);
+    for (const stem of stems) assert.match(stem, /^[a-zA-Z0-9_-]+$/);
+    const metadata = [...required, "voices.json", "index.js"];
+    assert.deepEqual(
+      files.slice().sort(),
+      [...metadata, ...Array.from(stems, (stem) => "audio/" + stem + ".mp3")].sort(),
+    );
+    for (const path of metadata) {
+      const text = read(path);
+      for (const pattern of Object.values(suspicious)) assert.doesNotMatch(text, pattern, path);
+    }
+    assert.match(read("LICENSE"), /GNU GENERAL PUBLIC LICENSE/);
+    assert.match(
+      read("index.js"),
+      /^\/\*\* The folder of this pack, for copyVoices\. \*\/\nexport default new URL\("\.", import\.meta\.url\);\n$/,
+    );
+  } else assert.deepEqual(problems(name, version, files, read), [], file);
   return files;
 }

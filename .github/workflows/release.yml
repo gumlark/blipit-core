@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       publish:
-        description: Publish all six archives on GitHub Releases
+        description: Publish all seven archives on GitHub Releases
         type: boolean
         default: false
 permissions:
@@ -63,7 +63,7 @@ jobs:
             exit 1
           fi
           files=()
-          for name in components config core physics saves tv; do
+          for name in components config core physics saves tv voices; do
             files+=("gumlark-blipit-$name-$VERSION.tgz")
           done
           sha256sum "${files[@]}" | diff - SHA256SUMS

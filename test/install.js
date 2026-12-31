@@ -41,6 +41,7 @@ try {
     "@gumlark/blipit-physics",
     "@gumlark/blipit-saves",
     "@gumlark/blipit-tv",
+    "@gumlark/blipit-voices",
   ]);
   for (const name of names) checkArchive(cwd, name, packages[0].version);
   writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module", private: true }));
@@ -51,6 +52,7 @@ try {
     "--no-fund",
     "--ignore-scripts",
     ...packages.map((p) => "./" + p.filename),
+    "@posthog/core@1.74.2",
     "react@19",
     "styled-components@6.3.11",
     "eslint@10",
@@ -69,6 +71,9 @@ try {
  const expected={game:"legends",kind:"progress",schemaVersion:1};
  const input=await encodeFile({...expected,data:{value:3}});
  if((await decodeFile(input,expected)).data.value!==3)throw new Error("save round trip");
+ import {createOfflineQueue} from "@gumlark/blipit-core/offline";
+ if(typeof createOfflineQueue!=="function")throw Error("missing offline queue export");
+ if(!import.meta.resolve("@gumlark/blipit-core/offline").endsWith("/dist/offline.js"))throw Error("missing offline queue");
  if(!import.meta.resolve("@gumlark/blipit-core/posthog").endsWith("/dist/posthog.js")) throw Error("missing PostHog entry");
  import {createAnalytics} from "@gumlark/blipit-core/analytics";
  let counted=0;
@@ -81,6 +86,10 @@ try {
  import {TransportBar} from "@gumlark/blipit-tv";
  import eslint from "@gumlark/blipit-config/eslint";
  import style from "@gumlark/blipit-config/prettier";
+ import {keyOf} from "@gumlark/blipit-voices";
+ import {LAST_NAMES} from "@gumlark/blipit-voices/names";
+ import {mergeManifests} from "@gumlark/blipit-voices/build";
+ if(keyOf("Home run, Adams!")!=="home run adams"||!LAST_NAMES.includes("Adams")||mergeManifests([]).format!==1)throw Error("voices");
  import {accessSync} from "node:fs";
  if(!createBigChew||!StudioFooter||!GameThemeProvider||!ScheduleDays||!AppHeader||!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
  for(const path of ["components/theme.css","components/help.css","components/backup.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
@@ -93,6 +102,7 @@ try {
   if (dest) {
     mkdirSync(dest);
     const sums = packages
+      .filter((p) => names.some((name) => p.name === "@gumlark/blipit-" + name))
       .map((p) => p.filename)
       .sort()
       .map((file) => {
@@ -102,7 +112,7 @@ try {
       });
     writeFileSync(join(dest, "SHA256SUMS"), sums.join("\n") + "\n");
   }
-  console.log("Installed all six tarballs in an empty project");
+  console.log("Installed all tarballs in an empty project");
 } finally {
   assert.equal(dirname(realpathSync(cwd)), base);
   assert.equal(realpathSync(cwd), cwd);

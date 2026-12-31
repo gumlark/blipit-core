@@ -1,0 +1,13 @@
+{
+  "name": "@gumlark/blipit-core",
+  "implicitDependencies": ["@gumlark/blipit-config", "@gumlark/blipit-components"],
+  "targets": {
+    "build": {
+      "command": "node scripts/build.mjs core"
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p packages/core",
+      "dependsOn": ["build"]
+    }
+  }
+}

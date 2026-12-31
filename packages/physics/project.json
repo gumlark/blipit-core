@@ -1,0 +1,12 @@
+{
+  "name": "@gumlark/blipit-physics",
+  "implicitDependencies": ["@gumlark/blipit-config"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc --noEmit -p packages/physics"
+    },
+    "smoke": {
+      "command": "node --test packages/physics/physics.test.js"
+    }
+  }
+}

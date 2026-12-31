@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "node scripts/compat.mjs && tsc -p packages/core && tsc -p packages/tv && tsc -p packages/components",
-    "typecheck": "node scripts/compat.mjs && tsc --noEmit && tsc --noEmit -p packages/core && tsc --noEmit -p packages/tv && tsc --noEmit -p packages/components && tsc --noEmit -p packages/physics",
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test test/*.test.js packages/physics/physics.test.js && npm run test:units",
@@ -18,7 +18,8 @@
     "test:units": "vitest run test/units --environment jsdom --maxWorkers=2",
     "storybook": "npm run build && storybook dev -p 6006 --no-open",
     "build-storybook": "npm run build && storybook build --disable-telemetry",
-    "test:guide": "node test/storybook.js"
+    "test:guide": "node test/storybook.js",
+    "affected": "nx affected -t build typecheck smoke"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.1.0",
@@ -33,6 +34,7 @@
     "esbuild": "^0.27.0",
     "eslint": "^10.0.0",
     "jsdom": "^27.4.0",
+    "nx": "24.2.1",
     "playwright": "1.61.1",
     "posthog-js": "1.467.6",
     "prettier": "^3.8.0",

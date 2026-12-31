@@ -11,7 +11,7 @@
     "typecheck": "nx run-many -t typecheck && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
-    "test": "nx run-many -t build test && npm run test:integration",
+    "test": "nx run-many -t build test --output-style=static && npm run test:integration",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm pack --workspaces --dry-run",
     "test:browser": "node test/browser.js && npm run build-storybook && npm run test:guide",
     "test:install": "node test/install.js",

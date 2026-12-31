@@ -1,0 +1,10 @@
+{
+  "name": "@gumlark/blipit-saves",
+  "implicitDependencies": [],
+  "targets": {
+    "smoke": {
+      "command": "node --test test/files.test.js",
+      "inputs": ["default"]
+    }
+  }
+}

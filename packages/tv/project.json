@@ -1,0 +1,12 @@
+{
+  "name": "@gumlark/blipit-tv",
+  "implicitDependencies": ["@gumlark/blipit-config"],
+  "targets": {
+    "build": {
+      "command": "node scripts/build.mjs tv"
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p packages/tv"
+    }
+  }
+}

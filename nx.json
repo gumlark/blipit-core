@@ -20,22 +20,24 @@
       {
         "runtime": "node -p \"[process.version,process.platform,process.arch].join('-')\""
       }
-    ]
+    ],
+    "production": ["default", "!{projectRoot}/test/**/*", "!{projectRoot}/**/*.test.js"]
   },
   "targetDefaults": {
     "build": {
       "cache": true,
-      "inputs": ["default", "^default"],
+      "inputs": ["production", "^production"],
       "outputs": ["{projectRoot}/dist"]
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["default", "^default"],
+      "inputs": ["production", "^production"],
       "outputs": []
     },
     "test": {
       "dependsOn": ["build"],
-      "cache": false
+      "cache": false,
+      "inputs": ["default", "^default"]
     }
   }
 }

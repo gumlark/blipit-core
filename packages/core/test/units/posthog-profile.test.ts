@@ -1,7 +1,7 @@
 import { Blob as NodeBlob } from "node:buffer";
 import { gunzipSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
-import type { VisitEvent, VisitSource } from "../../packages/core/posthog";
+import type { VisitEvent, VisitSource } from "../../posthog";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -21,7 +21,7 @@ it("processes only a separately approved browser ID without merging visits or fo
     "fetch",
     vi.fn(async () => new Response("{}")),
   );
-  const { createPostHogClient } = await import("../../packages/core/posthog");
+  const { createPostHogClient } = await import("../../posthog");
   const { default: sdk } = await import("posthog-js/dist/module.slim.no-external");
   const first = "01a29f87-3900-7c18-a214-dc5db859a1be";
   const browser = "01a29f87-3900-7c18-a214-dc5db859a1bf";

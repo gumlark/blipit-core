@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { VisitEvent, VisitSource } from "../../packages/core/posthog";
+import type { VisitEvent, VisitSource } from "../../posthog";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -26,7 +26,7 @@ it("sends only named controls and component names through the installed SDK", as
   icon.textContent = "private";
   button.append(icon);
   document.body.append(button);
-  const { createPostHogClient } = await import("../../packages/core/posthog");
+  const { createPostHogClient } = await import("../../posthog");
   const { default: sdk } = await import("posthog-js/dist/module.slim.no-external");
   const id = "01a29f87-3900-7c18-a214-dc5db859a1be";
   let allowed = true;

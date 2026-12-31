@@ -8,6 +8,9 @@
     "typecheck": {
       "command": "tsc --noEmit -p packages/core",
       "dependsOn": ["build"]
+    },
+    "test": {
+      "command": "node --test packages/core/test/*.test.js && vitest run --dir packages/core/test/units --environment jsdom --maxWorkers=1"
     }
   }
 }

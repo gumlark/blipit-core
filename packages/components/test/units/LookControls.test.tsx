@@ -4,11 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameThemeProvider } from "@gumlark/blipit-components/game";
-import {
-  LookControls,
-  useLookControls,
-  type LookOptions,
-} from "../../packages/components/src/LookControls/index.js";
+import { LookControls, useLookControls, type LookOptions } from "../../src/LookControls/index.js";
 
 afterEach(cleanup);
 function Preview(props: LookOptions<"waist">) {

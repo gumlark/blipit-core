@@ -56,7 +56,15 @@ async function access(name: string, action: (s: IDBObjectStore) => IDBRequest) {
       clearTimeout(timeout);
       reject(new Error("Storage unavailable"));
     };
-    const timeout = setTimeout(fail, 3000);
+    let transaction: IDBTransaction | undefined;
+    const timeout = setTimeout(() => {
+      fail();
+      try {
+        transaction?.abort();
+      } catch {
+        /* Already completed. */
+      }
+    }, 3000);
     open.onerror = open.onblocked = fail;
     open.onupgradeneeded = () => open.result.createObjectStore(store);
     open.onsuccess = () => {
@@ -67,6 +75,7 @@ async function access(name: string, action: (s: IDBObjectStore) => IDBRequest) {
       }
       try {
         const tx = db.transaction(store, "readwrite");
+        transaction = tx;
         const request = action(tx.objectStore(store));
         tx.oncomplete = () => {
           clearTimeout(timeout);
@@ -111,20 +120,22 @@ export function createOfflineQueue({ app, token, grant }: Options) {
     inflight: AbortController | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending = 0;
+  const inScope = () =>
+    ["legends", "dynasty"].includes(app) &&
+    location.protocol === "https:" &&
+    !location.port &&
+    host.includes(location.hostname) &&
+    !new URLSearchParams(location.search).has("count");
   const current = () => {
     try {
       if (
         closed ||
-        !["legends", "dynasty"].includes(app) ||
+        !inScope() ||
         !token ||
         !navigator.locks ||
         !crypto.subtle ||
-        location.protocol !== "https:" ||
-        location.port ||
-        !host.includes(location.hostname) ||
         navigator.doNotTrack === "1" ||
-        (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ||
-        new URLSearchParams(location.search).has("count")
+        (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
       )
         return;
       const g = grant();
@@ -275,7 +286,7 @@ export function createOfflineQueue({ app, token, grant }: Options) {
     const epoch = generation;
     const id = current();
     if (!id) {
-      if (!closed) await forget();
+      if (!closed && inScope()) await forget();
       return;
     }
     try {
@@ -306,6 +317,7 @@ export function createOfflineQueue({ app, token, grant }: Options) {
   window.addEventListener("online", sync);
   window.addEventListener("pageshow", sync);
   window.addEventListener("storage", sync);
+  window.addEventListener("focus", sync);
   void flush();
   return {
     track,
@@ -319,6 +331,7 @@ export function createOfflineQueue({ app, token, grant }: Options) {
       window.removeEventListener("online", sync);
       window.removeEventListener("pageshow", sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
     },
   };
 }

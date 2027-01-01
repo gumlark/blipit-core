@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "styles": ["television", "radio"],
+  "clips": {
+    "play_by_play": {
+      "makes the save": "d9527b0e9ee7",
+      "what a goal": "d2b23fc52314",
+      "here's naftali lubin": "b6978bf0ec5f",
+      "here's maurice lubin": "f8c106fbdd01",
+      "here's jordan lubin": "7ddeea59cf04",
+      "here's aaron lubin": "a562562f6a5b",
+      "jim the ice is clean the sticks are taped and it's blipit bench boss hockey": "39dfca46fee0"
+    },
+    "color": {
+      "i'm watching the centers tonight a clean draw buys a lot of space": "0d5e4d149202",
+      "when a goal goes in the whole building feels different": "026a838d7907",
+      "good for you naftali lubin": "8461a45fb85b",
+      "good for you aaron lubin": "554a3aad9a93",
+      "good for you lubin": "9c12746f9388"
+    }
+  },
+  "alternates": {
+    "play_by_play": {},
+    "color": {}
+  },
+  "names": [
+    "b6978bf0ec5f",
+    "f8c106fbdd01",
+    "7ddeea59cf04",
+    "a562562f6a5b",
+    "8461a45fb85b",
+    "554a3aad9a93",
+    "9c12746f9388"
+  ]
+}

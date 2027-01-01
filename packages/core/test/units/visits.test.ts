@@ -1,5 +1,12 @@
-import { expect, it, vi } from "vitest";
-import { startVisits, maskText, maskAttribute, type VisitConfig } from "../../visits/index";
+import { createHash, webcrypto } from "node:crypto";
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  startVisits,
+  maskText,
+  maskAttribute,
+  type VisitConfig,
+  type VisitEvent,
+} from "../../visits/index";
 import { hockeySnapshots } from "../../replay-privacy";
 const host = "benchboss.blipit.net";
 const config: VisitConfig = {
@@ -197,3 +204,74 @@ it("honors an offline withdrawal observed before reconnect without enabling prof
   );
   expect(win.blipitReport!.canSend()).toBe(false);
 });
+
+afterEach(() => vi.restoreAllMocks());
+
+function receipt(cookies: Map<string, string>) {
+  return {
+    checkedAt: Date.now() - 500,
+    expiresAt: JSON.parse(decodeURIComponent(cookies.get("blipit_player")!)).at + 365 * 86400000,
+    binding: createHash("sha256").update(cookies.get("blipit_id")!).digest("hex"),
+  };
+}
+
+it("drops a pending view on denial even if a later check succeeds", async () => {
+  const { win, cookies } = fixture();
+  Object.assign(win, { crypto: webcrypto });
+  startVisits(win, { ...config, profiles: true });
+  const report = win.blipitReport!;
+  const send = vi.fn<(event: VisitEvent) => void>();
+  report.attach(send);
+  report.setAnswer("yes");
+  report("$pageview", {}, "/teams");
+  await vi.waitFor(() => expect(win.setTimeout).toHaveBeenCalled());
+  expect(report.canSend()).toBe(false);
+  vi.mocked(win.fetch).mockResolvedValueOnce(Response.json(receipt(cookies)));
+  win.dispatchEvent(new Event("focus"));
+  await vi.waitFor(() => expect(report.canSend()).toBe(true));
+  expect(send).not.toHaveBeenCalled();
+});
+
+it.each(["allowed", "withdrawn", "stale", "mismatch", "unreadable"] as const)(
+  "settles a pending page once when profile renewal is %s",
+  async (outcome) => {
+    const { win, cookies } = fixture();
+    Object.assign(win, { crypto: webcrypto });
+    const fetch = vi.mocked(win.fetch);
+    fetch.mockImplementationOnce(async () => Response.json(receipt(cookies)));
+    startVisits(win, { ...config, profiles: true, recording: true });
+    const report = win.blipitReport!;
+    const send = vi.fn<(event: VisitEvent) => void>();
+    report.attach(send);
+    report.setAnswer("yes");
+    await vi.waitFor(() => expect(report.canRecord()).toBe(true));
+
+    const data = receipt(cookies);
+    if (outcome === "stale") data.checkedAt -= 48 * 60 * 60 * 1000;
+    if (outcome === "mismatch") data.binding = "not-this-player";
+    const response = Response.json(data);
+    const body = Promise.withResolvers<typeof data>();
+    const read = vi.spyOn(response, "json").mockReturnValue(body.promise);
+    fetch.mockResolvedValueOnce(response);
+    const scheduled = vi.mocked(win.setTimeout);
+    scheduled.mockClear();
+    win.dispatchEvent(new Event("focus"));
+    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
+    expect(report.canSend()).toBe(false);
+    report("$pageview", {}, "/teams");
+    report("$pageview", { private: "discard" }, "/exhibition/new?private");
+    expect(send).not.toHaveBeenCalled();
+
+    if (outcome === "withdrawn") report.setAnswer("off");
+    if (outcome === "unreadable") body.reject(new Error("invalid receipt"));
+    else body.resolve(data);
+    await vi.waitFor(() => expect(scheduled).toHaveBeenCalled());
+    expect(report.canSend()).toBe(outcome === "allowed");
+    expect(report.canRecord()).toBe(outcome === "allowed");
+    expect(send).toHaveBeenCalledTimes(outcome === "allowed" ? 1 : 0);
+    if (outcome === "allowed") {
+      expect(send.mock.calls[0][0].properties.$pathname).toBe("/exhibition/new");
+      expect(JSON.stringify(send.mock.calls)).not.toContain("private");
+    }
+  },
+);

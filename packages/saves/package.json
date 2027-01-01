@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-saves",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Versioned .blipit binary save files for BlipIt games",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",

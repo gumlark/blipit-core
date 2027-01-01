@@ -1,3 +1,11 @@
+## 0.14.0 (2027-01-01)
+
+### Changes
+
+- Note that npm shows the publishing account's email address ([11b9205](https://github.com/gumlark/blipit-core/commit/11b9205))
+- Rename the hockey game to Bench Boss Hockey in the directory ([2972f6f](https://github.com/gumlark/blipit-core/commit/2972f6f))
+- Share sports consent controls and guarded visits for Bench Boss Hockey ([#32](https://github.com/gumlark/blipit-core/pull/32))
+
 ## 0.13.2 (2026-12-31)
 
 ### Changes

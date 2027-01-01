@@ -55,7 +55,7 @@ export function clearance(
     }
   };
 
-  // Hold only the current templated route during initial online admission.
+  // Hold only the current templated route during online admission or renewal.
   // Never replay an offline visit or a view from another consent or tab session.
   let view: { path: string; id: string; visit: string; until: number } | undefined;
   report.waitForPage = (path) => {
@@ -141,7 +141,9 @@ export function clearance(
         void refresh();
       } else if ((report.answer === "yes" || withdrawing) && win.navigator.onLine !== false)
         timer = win.setTimeout(() => void refresh(), checked ? lifetime - 60000 : 60000);
-      if (wasAllowed !== allowed()) notify();
+      // A view can arrive while a renewal reads and verifies its response.
+      // Settle it even on true → true, and discard it on false → false.
+      if (view || wasAllowed !== allowed()) notify();
     }
   };
   // The other address shares our cookie but not our local withdrawal flag.

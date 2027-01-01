@@ -2,6 +2,7 @@
 
 ### 🩹 Fixes
 
+- include phone safe area padding when measuring sticky navigation ([#31](https://github.com/gumlark/blipit-core/pull/31))
 - settle a pending page after profile renewal or denial ([#38](https://github.com/gumlark/blipit-core/pull/38))
 
 ### Changes

@@ -127,6 +127,39 @@ export async function checkConsent(chrome) {
       true,
     );
     assert.equal(await page.evaluate(() => window.state.answer), "yes");
+    // A returning player can open a page before their receipt check completes.
+    // Delay the response, even on a fast machine, and use only the public reporter.
+    async function returningVisit() {
+      await page.reload();
+      await page.evaluate(() => {
+        const request = window.fetch.bind(window);
+        const gate = new Promise((resolve) => {
+          window.releaseLease = resolve;
+        });
+        window.fetch = async (...args) => {
+          const response = await request(...args);
+          if (args[0].endsWith("/lease")) {
+            window.leaseReceived = true;
+            await gate;
+          }
+          return response;
+        };
+      });
+      await page.addScriptTag({ content: outputFiles[0].text });
+      await page.evaluate(() => {
+        window.state("$pageview", { private: "discard" }, "/teams?private");
+      });
+      await page.waitForFunction(() => window.leaseReceived, null, { timeout: 5000 });
+      assert.equal(await page.evaluate(() => window.sent.length), 0);
+    }
+    await returningVisit();
+    await page.evaluate(() => window.releaseLease());
+    await page.waitForFunction(() => window.state.canRecord(), null, { timeout: 5000 });
+    const sent = await page.evaluate(() => window.sent);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].properties.$pathname, "/teams");
+    assert.equal(JSON.stringify(sent).includes("private"), false);
+    await returningVisit();
     await ctx.setOffline(true);
     await other.evaluate(() => {
       document.cookie =
@@ -147,11 +180,13 @@ export async function checkConsent(chrome) {
       await page.evaluate(() => window.state.canSend() || window.state.canRecord()),
       false,
     );
+    await page.evaluate(() => window.releaseLease());
     await ctx.setOffline(false);
     await page.waitForFunction(() => !localStorage.getItem("blipit:profileWithdrawal"), null, {
       timeout: 5000,
     });
     assert.equal(withdrawals, before + 1);
+    assert.equal(await page.evaluate(() => window.sent.length), 0);
     assert.deepEqual(unexpected, []);
   } finally {
     await ctx.close();

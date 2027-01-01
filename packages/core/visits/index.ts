@@ -75,7 +75,11 @@ export function startVisits(win: Window, config: VisitConfig): PageFilter {
   const pending: Parameters<Reporter>[] = [];
   const report = ((event: string, details: object, path: string) => {
     // Events can wait in the game's idle queue. Check again at the point of delivery.
-    if (!canSend()) return;
+    if (!canSend()) {
+      // Clearance retains only one validated route, never the caller's event details.
+      if (event === "$pageview" && mayCount()) report.waitForPage?.(path);
+      return;
+    }
     const page = pageOf(path);
     if (!page) return;
     if (!capture) {
@@ -176,6 +180,11 @@ export function startVisits(win: Window, config: VisitConfig): PageFilter {
     changed,
   );
 
+  const wait = report.waitForPage;
+  report.waitForPage = (path) => {
+    const page = pageOf(path);
+    if (page) wait?.(page);
+  };
   visit.startVisit(mayCount);
   win.blipitReport = report;
   return isTest ? blocked : filterPages(win.location, pageOf, canSend);

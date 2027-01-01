@@ -1,3 +1,9 @@
+## 0.15.0 (2027-01-01)
+
+### Changes
+
+- Share the staging banner between Legends and Bench Boss Hockey ([#33](https://github.com/gumlark/blipit-core/pull/33))
+
 ## 0.14.0 (2027-01-01)
 
 ### Changes

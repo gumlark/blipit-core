@@ -1,5 +1,10 @@
 import { useState } from "react";
 import {
+  Shell,
+  BrandLockup,
+  AppVolumeBar,
+  UpdateButton,
+  OpenUpdateNotice,
   NavigationHeader,
   StudioFooter,
   Icon,
@@ -82,7 +87,7 @@ export const Home = {
   },
 };
 export const Navigation = {
-  render: function Shell() {
+  render: function Navigation() {
     const [route, go] = useState("Leagues");
     const [alerts, enable] = useState(true);
     const action = (label) => ({
@@ -100,26 +105,32 @@ export const Navigation = {
         note="Use ordinary links for routes, keep modified clicks intact and give every icon a name. Keep only the two essential destinations on narrow screens."
       >
         <div className="frame">
-          <NavigationHeader
-            brand={<NameStamp src={logo} name={name} />}
-            route={route}
-            home={{
-              label: name + " Home",
-              href: "#home",
-              current: route === "Home",
-              onSelect: () => go("Home"),
-            }}
-            items={["Leagues", "Teams", "Saves", "Career Stats", "Help"].map((label, i) => ({
-              ...action(label),
-              id: String(i),
-              label,
-              essential: i < 2,
-              current: route === label,
-              icon: <Icon name={["trophy", "teams", "saves", "stats", "help"][i]} />,
-              onSelect: () => go(label),
-            }))}
-            settings={<Toggle label="Alerts" value={alerts} change={enable} />}
-          />
+          <Shell>
+            <NavigationHeader
+              brand={
+                <BrandLockup>
+                  <NameStamp src={logo} name={name} />
+                </BrandLockup>
+              }
+              route={route}
+              home={{
+                label: name + " Home",
+                href: "#home",
+                current: route === "Home",
+                onSelect: () => go("Home"),
+              }}
+              items={["Leagues", "Teams", "Saves", "Career Stats", "Help"].map((label, i) => ({
+                ...action(label),
+                id: String(i),
+                label,
+                essential: i < 2,
+                current: route === label,
+                icon: <Icon name={["trophy", "teams", "saves", "stats", "help"][i]} />,
+                onSelect: () => go(label),
+              }))}
+              settings={<Toggle label="Alerts" value={alerts} change={enable} />}
+            />
+          </Shell>
         </div>
         <output className="outcome">Current section · {route}</output>
         <StudioFooter
@@ -200,18 +211,20 @@ export const Preferences = {
         <Segments label="Watch" values={["TV", "Radio", "Off"]} value={mode} change={select} />
         <Pick label="Camera" values={["Auto", "Overhead", "Seat"]} value={camera} change={pick} />
         <Toggle label="Captions" value={captions} change={show} />
-        <VolumeRow
-          label="Music"
-          muteLabel="music"
-          sliderLabel="Music volume"
-          volume={muted ? 0 : sound}
-          muted={muted}
-          onChange={(e) => {
-            mute(false);
-            set(Number(e.target.value));
-          }}
-          onToggle={() => mute(!muted)}
-        />
+        <AppVolumeBar>
+          <VolumeRow
+            label="Music"
+            muteLabel="music"
+            sliderLabel="Music volume"
+            volume={muted ? 0 : sound}
+            muted={muted}
+            onChange={(e) => {
+              mute(false);
+              set(Number(e.target.value));
+            }}
+            onToggle={() => mute(!muted)}
+          />
+        </AppVolumeBar>
       </Example>
     );
   },
@@ -224,7 +237,7 @@ export const Updates = {
       <Example
         name="UpdateBanner"
         title="Game update"
-        description="Toggle Failed to review the checkpoint error message. This preview never reloads or saves."
+        description="Choose Later and reopen the notice with Update. Toggle Failed to review the checkpoint error. This preview never reloads or saves."
         code={
           'import { UpdateBanner } from "@gumlark/blipit-components/game";\n<UpdateBanner news={news} changesUrl={url} hasSaveFailed={failed}\n  onUpdate={checkpointAndReload} onLater={dismiss} />'
         }
@@ -232,9 +245,9 @@ export const Updates = {
       >
         <output className="outcome">{message || "Update waiting"}</output>
         {message ? (
-          <button className="action" onClick={() => choose("")}>
-            Show again
-          </button>
+          <OpenUpdateNotice.Provider value={() => choose("")}>
+            <UpdateButton />
+          </OpenUpdateNotice.Provider>
         ) : (
           <UpdateBanner
             news={{

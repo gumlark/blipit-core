@@ -1,4 +1,4 @@
-/* global window, document, navigator, localStorage */
+/* global window, document */
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { createRequire } from "node:module";

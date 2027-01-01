@@ -3,7 +3,47 @@ import { preview } from "vite";
 import { chromium } from "playwright";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+import { componentStories } from "../stories/componentStories.js";
 const require = createRequire(import.meta.url);
+
+// Compare the start page directory with both the public package and Storybook's real index.
+async function checkDirectory(stories) {
+  const ids = new Set(stories.map((story) => story.id));
+  const covered = new Set();
+  for (const [id, names] of Object.entries(componentStories)) {
+    assert.ok(ids.has(id), "Missing component story: " + id);
+    for (const name of names.split(" ")) covered.add(name);
+  }
+  const { exports } = require("../packages/components/package.json");
+  const expected = new Set();
+  const support = new Set([
+    "afterStudioIntro",
+    "createIntroSound",
+    "follow",
+    "gameTheme",
+    "setIntroPlaying",
+    "updateInWords",
+  ]);
+  for (const entry of Object.keys(exports)) {
+    if (entry.endsWith("*")) continue; // Assets and deep imports of the same game modules.
+    if (entry.endsWith(".css")) {
+      expected.add(entry.slice(2));
+      continue;
+    }
+    const api = await import("@gumlark/blipit-components" + entry.slice(1));
+    for (const [name, value] of Object.entries(api)) {
+      // Includes React contexts, forwardRef and styled components alongside functions.
+      if ((typeof value === "function" || value?.$$typeof) && !support.has(name))
+        expected.add(name);
+    }
+  }
+  assert.deepEqual(
+    [...covered].sort(),
+    [...expected].sort(),
+    "Update the component directory and stories together",
+  );
+}
+
 const hosted = process.env.GUIDE_URL;
 const server = hosted
   ? null
@@ -28,7 +68,8 @@ try {
   assert.ok(res.ok());
   const entries = Object.values((await res.json()).entries);
   const stories = entries.filter((entry) => entry.type === "story");
-  assert.ok(stories.length >= 28);
+  assert.ok(stories.length >= 41);
+  await checkDirectory(stories);
   await page.goto(base + "?path=/story/start-here--guide");
   await page
     .frameLocator("#storybook-preview-iframe")
@@ -68,6 +109,64 @@ try {
         console.log(id, width, overflow, JSON.stringify(issues));
         results.push(id);
       }
+    }
+    if (id.startsWith("game-site--consent-")) {
+      const panel = page.getByTestId("recording-question");
+      await panel
+        .getByRole("heading", {
+          name: id.endsWith("counts") ? "Can we count your visits?" : "Can we record your visit?",
+        })
+        .waitFor();
+      const details = panel.getByRole("button", { name: "What we count" });
+      await details.press("Enter");
+      assert.equal(await details.getAttribute("aria-expanded"), "true");
+      for (const [name, value] of [
+        ["OK", "yes"],
+        ["No thanks", "no"],
+        ["Don’t count me", "off"],
+        ["Close", "no"],
+      ]) {
+        await panel.getByRole("button", { name, exact: true }).tap();
+        await page.getByText("Local answer · " + value).waitFor();
+      }
+      assert.equal(await panel.getByRole("link").getAttribute("href"), "#policy-preview");
+      await panel.getByRole("link").tap();
+      await page.getByText("Preview · Privacy policy").waitFor();
+    }
+    if (id === "game-site--staging-banner") {
+      await page.getByRole("link", { name: /Sign in for updates/ }).press("Enter");
+      await page.getByText(/Preview · Sign in/).waitFor();
+    }
+    if (id === "game-site--game-header-and-footer") {
+      await page.setViewportSize({ width: 320, height: 700 });
+      const more = page.getByRole("button", { name: "More" });
+      await more.tap();
+      await page.getByRole("button", { name: "Settings" }).tap();
+      await page.locator("output", { hasText: "Settings" }).waitFor();
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+    }
+    if (id === "game-screens--studio-intro-preview") {
+      await page.getByText("Play baseball intro").tap();
+      await page.getByRole("button", { name: "Skip intro" }).tap();
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+    }
+    if (id === "game-screens--team-selection") {
+      await page.getByRole("combobox").selectOption("bay");
+      await page.getByText("Clear selection").tap();
+      assert.equal(await page.getByRole("combobox").inputValue(), "");
+    }
+    if (id === "game-screens--team-name") {
+      const save = page.getByText("Save name", { exact: true });
+      await save.tap();
+      await page.getByRole("alert").waitFor();
+      await page.getByLabel("Club name").fill("Harbor");
+      await save.tap();
+      await page.getByText("Saved · Harbor").waitFor();
+    }
+    if (id === "game-shell--updates") {
+      await page.getByRole("button", { name: "Later" }).tap();
+      await page.getByTestId("update-button").tap();
+      await page.getByTestId("update-banner").waitFor();
     }
     if (id === "design-boards--catalog") {
       const boards = page.locator("canvas[role=img]");

@@ -38,6 +38,9 @@ body.sb-show-main {
   font-size: 12px;
   font-weight: 750;
 }
+.guide main[data-example] > h1 {
+  overflow-wrap: anywhere;
+}
 .guide h1 {
   font: 750 clamp(26px, 4vw, 44px)/1.14 system-ui;
   margin: 12px 0;

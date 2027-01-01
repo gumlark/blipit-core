@@ -109,6 +109,7 @@ export const StagingBanner = {
     return (
       <Example
         name="createStagingBanner"
+        title="Staging banner"
         from="components/staging"
         description="Turn Sign In off in Controls to preview a current session. The sample link never authenticates."
         code={

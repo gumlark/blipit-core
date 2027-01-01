@@ -1,4 +1,4 @@
-export type AnalyticsApp = "legends" | "dynasty" | "root";
+export type AnalyticsApp = "legends" | "dynasty" | "root" | "benchboss";
 type Game = {
   manager: "on" | "off";
   view: "classic" | "broadcast" | "radio";

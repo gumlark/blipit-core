@@ -6,5 +6,5 @@
     "declaration": true,
     "types": []
   },
-  "include": ["posthog.ts", "offline.ts"]
+  "include": ["posthog.ts", "offline.ts", "visits/index.ts"]
 }

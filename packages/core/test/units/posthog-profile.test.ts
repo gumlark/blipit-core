@@ -79,6 +79,34 @@ it("processes only a separately approved browser ID without merging visits or fo
     $set_once: {},
   };
   expect(Object.keys(filter(snapshot)!)).toEqual(["event", "properties"]);
+  // Exercise the actual SDK hook with synthetic rrweb metadata and a private DOM mutation.
+  Object.defineProperty(source, "strictReplay", { value: true });
+  const filtered = filter({
+    event: "$snapshot",
+    properties: {
+      distinct_id: browser,
+      $referrer: "private",
+      $snapshot_data: [
+        { type: 4, timestamp: 1, data: { href: "https://private/", width: 320, height: 568 } },
+        {
+          type: 3,
+          timestamp: 2,
+          data: { source: 0, attributes: [{ id: 1, attributes: { style: "private" } }] },
+        },
+        { type: 5, timestamp: 3, data: { tag: "$url_changed", payload: { href: "private" } } },
+      ],
+    },
+  });
+  expect(filtered).toMatchObject({
+    properties: {
+      app: "benchboss",
+      sport: "hockey",
+      $current_url: "https://benchboss.blipit.net/",
+      $process_person_profile: false,
+    },
+  });
+  expect(JSON.stringify(filtered)).not.toContain("private");
+  expect(filter({ event: "$snapshot", properties: { distinct_id: browser } })).toBeNull();
   approved = undefined;
   expect(filter(snapshot)).toBeNull();
   send();

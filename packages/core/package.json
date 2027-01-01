@@ -36,6 +36,10 @@
     "./posthog": {
       "types": "./dist/posthog.d.ts",
       "default": "./dist/posthog.js"
+    },
+    "./visits": {
+      "types": "./dist/visits/index.d.ts",
+      "default": "./dist/visits/index.js"
     }
   },
   "files": [

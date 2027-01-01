@@ -63,7 +63,7 @@ function fieldsFor(schema, input) {
 /** Returns a stable, provider-free event hook. A missing adapter always means off. */
 export function createAnalytics({ app, enabled, send } = {}) {
   const directory = app === "root";
-  const supported = directory || app === "legends" || app === "dynasty";
+  const supported = directory || app === "legends" || app === "dynasty" || app === "benchboss";
   return (name, input) => {
     try {
       if (!supported || typeof send !== "function" || !isSharedEvent(name)) return;

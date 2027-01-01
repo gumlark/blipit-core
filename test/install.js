@@ -76,6 +76,10 @@ try {
  if(!import.meta.resolve("@gumlark/blipit-core/offline").endsWith("/dist/offline.js"))throw Error("missing offline queue");
  if(!import.meta.resolve("@gumlark/blipit-core/posthog").endsWith("/dist/posthog.js")) throw Error("missing PostHog entry");
  import {createAnalytics} from "@gumlark/blipit-core/analytics";
+ import {startVisits,maskText} from "@gumlark/blipit-core/visits";
+ if(typeof startVisits!=="function"||maskText("synthetic")!=="***")throw Error("missing visits export");
+ import {consentMarkup, bindConsent} from "@gumlark/blipit-components/consent";
+ if(typeof bindConsent!=="function"||!consentMarkup().includes("Can we count"))throw Error("missing consent exports");
  let counted=0;
  createAnalytics({app:"root",enabled:()=>true,send:()=>{counted++}})("link_clicked",{link:"legends"});
  if(counted!==1) throw Error("shared analytics export");
@@ -92,7 +96,7 @@ try {
  if(keyOf("Home run, Adams!")!=="home run adams"||!LAST_NAMES.includes("Adams")||mergeManifests([]).format!==1)throw Error("voices");
  import {accessSync} from "node:fs";
  if(!createBigChew||!StudioFooter||!GameThemeProvider||!ScheduleDays||!AppHeader||!Brand||!sports.length||!TransportBar||!eslint.length||!style.semi)throw new Error("missing export");
- for(const path of ["components/theme.css","components/help.css","components/backup.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
+ for(const path of ["components/consent.css","components/theme.css","components/help.css","components/backup.css","components/brand/wordmark.svg","core/theme.css","core/brand/mustache.svg","tv/tv.css","config/tsconfig.json","config/browser.json"])accessSync(new URL(import.meta.resolve("@gumlark/blipit-"+path)));
  `,
     ],
     { cwd, stdio: "inherit" },

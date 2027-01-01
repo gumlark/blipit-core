@@ -1,6 +1,6 @@
 {
   "name": "@gumlark/blipit-physics",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Optional swept contact queries for BlipIt games",
   "type": "module",
   "author": "Gumlark <hello@gumlark.com>",

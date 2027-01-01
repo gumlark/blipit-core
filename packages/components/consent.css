@@ -1,0 +1,127 @@
+.blipit-consent-host:not([hidden]) {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9000;
+  max-height: 70vh;
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: #08221f;
+  border-top: 2px solid #256c64;
+  color: #eeddb9;
+  font:
+    400 0.9rem/1.4 "Inter Variable",
+    Inter,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+.blipit-consent-host[hidden],
+.blipit-consent [hidden] {
+  display: none !important;
+}
+.blipit-consent {
+  max-width: 82ch;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.blipit-consent h2 {
+  margin: 0 0 4px;
+  color: white;
+  font:
+    700 15px/1.4 "Inter Variable",
+    Inter,
+    system-ui,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.blipit-consent p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.blipit-consent p + p {
+  margin-top: 8px;
+}
+.blipit-consent button,
+.blipit-consent a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  background: none;
+  color: #8fd8ce;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+}
+.blipit-consent button[aria-label="Close"] {
+  float: right;
+  width: 44px;
+  justify-content: center;
+  text-decoration: none;
+  color: #eeddb9;
+  font-size: 22px;
+  margin: -8px -8px 0 0;
+}
+.blipit-consent .consent-answers,
+.blipit-consent .consent-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: center;
+}
+.blipit-consent .consent-answers {
+  justify-content: flex-end;
+}
+.blipit-consent .consent-links {
+  flex: 1 1 auto;
+  column-gap: 20px;
+}
+.blipit-consent .consent-answers > button {
+  flex: 0 1 9em;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid #256c64;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  justify-content: center;
+  text-decoration: none;
+  text-align: center;
+}
+.blipit-consent :is(button, a):focus-visible {
+  outline: 2px solid #ffda7a;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .blipit-consent .consent-links {
+    flex-basis: 100%;
+    column-gap: 8px;
+    font-size: 12px;
+  }
+  .blipit-consent .consent-answers > button {
+    flex: 1 1 6em;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .blipit-consent {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+    gap: 16px;
+    align-items: start;
+  }
+  .blipit-consent button[aria-label="Close"] {
+    order: 1;
+  }
+  .blipit-consent .consent-answers {
+    row-gap: 4px;
+  }
+}

@@ -42,7 +42,12 @@
       "default": "./dist/StudioIntro/bigChew.js"
     },
     "./help.css": "./help.css",
-    "./backup.css": "./backup.css"
+    "./backup.css": "./backup.css",
+    "./consent": {
+      "types": "./consent.d.ts",
+      "default": "./consent.js"
+    },
+    "./consent.css": "./consent.css"
   },
   "files": [
     "index.js",
@@ -55,7 +60,10 @@
     "react.d.ts",
     "dist",
     "help.css",
-    "backup.css"
+    "backup.css",
+    "consent.js",
+    "consent.d.ts",
+    "consent.css"
   ],
   "engines": {
     "node": ">=22"

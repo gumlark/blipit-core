@@ -36,6 +36,10 @@
     "./posthog": {
       "types": "./dist/posthog.d.ts",
       "default": "./dist/posthog.js"
+    },
+    "./consent": {
+      "types": "./consent.d.ts",
+      "default": "./consent.js"
     }
   },
   "files": [
@@ -47,7 +51,9 @@
     "LICENSE",
     "README.md",
     "analytics.js",
-    "analytics.d.ts"
+    "analytics.d.ts",
+    "consent.js",
+    "consent.d.ts"
   ],
   "engines": {
     "node": ">=22"

@@ -13,7 +13,7 @@ const events = {
   league_finished: season,
   team_saved: { how: "edit" },
 };
-for (const app of ["root", "legends", "dynasty","benchboss"])
+for (const app of ["root", "legends", "dynasty", "benchboss"])
   test(app + " forwards only supported events, copying its payload", () => {
     const sent = [];
     const track = createAnalytics({

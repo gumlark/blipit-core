@@ -1,3 +1,4 @@
+import { checkConsent } from "./consent-browser.js";
 import { checkOffline } from "./offline-browser.js";
 import { checkGame } from "./game-browser.js";
 /* global document */
@@ -26,6 +27,7 @@ const svg = await readFile(
 const art = "https://asset.test/stamp.svg";
 const chrome = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 try {
+  await checkConsent(chrome);
   await checkOffline(chrome);
   const page = await chrome.newPage({ hasTouch: true, reducedMotion: "reduce" });
   const errors = [];

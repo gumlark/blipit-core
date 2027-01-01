@@ -9,7 +9,7 @@ it.each([
   ["Don’t count me", "off"],
 ])("handles %s once, then unbinds", (label, expected) => {
   const root = document.createElement("div");
-  root.innerHTML = consentMarkup({ mode:"counts" });
+  root.innerHTML = consentMarkup({ mode: "counts" });
   const answer = vi.fn();
   const dispose = bindConsent(root, answer);
   const details = root.querySelector("button[aria-controls]");
@@ -27,4 +27,9 @@ it.each([
   expect(answer).toHaveBeenCalledWith(expected);
 });
 
-it("distinguishes the recording request and preview from counts",()=>{expect(consentMarkup()).toContain("Can we count");expect(consentMarkup()).not.toContain("Can we record");expect(consentMarkup({mode:"recording"})).toContain("Can we record");expect(consentMarkup({preview:true})).toContain("Preview only");});
+it("distinguishes the recording request and preview from counts", () => {
+  expect(consentMarkup()).toContain("Can we count");
+  expect(consentMarkup()).not.toContain("Can we record");
+  expect(consentMarkup({ mode: "recording" })).toContain("Can we record");
+  expect(consentMarkup({ preview: true })).toContain("Preview only");
+});

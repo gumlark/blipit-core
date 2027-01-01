@@ -76,9 +76,10 @@ try {
  if(!import.meta.resolve("@gumlark/blipit-core/offline").endsWith("/dist/offline.js"))throw Error("missing offline queue");
  if(!import.meta.resolve("@gumlark/blipit-core/posthog").endsWith("/dist/posthog.js")) throw Error("missing PostHog entry");
  import {createAnalytics} from "@gumlark/blipit-core/analytics";
- import {createConsent} from "@gumlark/blipit-core/consent";
+ import {startVisits,maskText} from "@gumlark/blipit-core/visits";
+ if(typeof startVisits!=="function"||maskText("synthetic")!=="***")throw Error("missing visits export");
  import {consentMarkup, bindConsent} from "@gumlark/blipit-components/consent";
- if(typeof createConsent!=="function"||typeof bindConsent!=="function"||!consentMarkup().includes("Can we count"))throw Error("missing consent exports");
+ if(typeof bindConsent!=="function"||!consentMarkup().includes("Can we count"))throw Error("missing consent exports");
  let counted=0;
  createAnalytics({app:"root",enabled:()=>true,send:()=>{counted++}})("link_clicked",{link:"legends"});
  if(counted!==1) throw Error("shared analytics export");

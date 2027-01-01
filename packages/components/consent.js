@@ -36,5 +36,8 @@ export function bindConsent(root, answer) {
     if (value === "yes" || value === "no" || value === "off") answer(value);
   }
   panel.addEventListener("click", click);
-  return () => { panel.removeEventListener("click", click); root.classList.remove("blipit-consent-host"); };
+  return () => {
+    panel.removeEventListener("click", click);
+    root.classList.remove("blipit-consent-host");
+  };
 }

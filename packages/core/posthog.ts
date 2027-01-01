@@ -1,3 +1,4 @@
+import { hockeySnapshots } from "./replay-privacy.js";
 import "posthog-js/dist/web-vitals";
 import "posthog-js/dist/web-vitals-with-attribution";
 import "posthog-js/dist/dead-clicks-autocapture";
@@ -18,6 +19,7 @@ export interface VisitSource {
   readonly visit: string;
   readonly tabId: string;
   readonly isTest?: boolean;
+  readonly strictReplay?: boolean;
   canSend(): boolean;
   attach(capture: (event: VisitEvent) => void): void;
   follow(session: string): void;
@@ -187,7 +189,28 @@ export function createPostHogClient<T extends VisitSource>({
           delete event.$set_once;
           delete event.$unset;
           if (!recordingRequested || !canRecord(report)) return null;
-          event.properties.$current_url = page();
+          if (report.strictReplay) {
+            const data = hockeySnapshots(event.properties.$snapshot_data);
+            if (!data.length || !activeProfile) return null;
+            const { token, distinct_id, $session_id, $window_id, $lib, $lib_version } =
+              event.properties;
+            event.properties = {
+              token,
+              distinct_id,
+              $session_id,
+              $window_id,
+              $lib,
+              $lib_version,
+              $snapshot_data: data,
+              $snapshot_host: "benchboss.blipit.net",
+              app: "benchboss",
+              sport: "hockey",
+              environment: "production",
+            };
+          }
+          event.properties.$current_url = report.strictReplay
+            ? "https://benchboss.blipit.net/"
+            : page();
           event.properties.$process_person_profile = false;
           return event;
         }
@@ -234,11 +257,15 @@ export function createPostHogClient<T extends VisitSource>({
         };
       },
       session_recording: {
+        ...(report.strictReplay && { compress_events: false }),
         maskAllInputs: true,
         maskTextSelector: "*",
         maskTextFn: replay?.maskText,
         maskAttributeFn: replay?.maskAttribute,
-        maskCapturedNetworkRequestFn: (request) => ({ ...request, name: page() }),
+        maskCapturedNetworkRequestFn: (request) => ({
+          ...request,
+          name: report.strictReplay ? "https://benchboss.blipit.net/" : page(),
+        }),
         captureCanvas: { recordCanvas: false },
         recordHeaders: false,
         recordBody: false,

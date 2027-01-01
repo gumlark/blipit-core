@@ -55,7 +55,7 @@ export async function checkStaging(chrome) {
     const popup = page.waitForEvent("popup");
     await link.tap();
     const login = await popup;
-    assert.equal(login.url(), "https://stage.test/login");
+    await login.waitForURL("https://stage.test/login");
     assert.equal(await login.evaluate(() => globalThis.opener), null);
     await login.close();
     await page.getByRole("button", { name: "Play" }).focus();

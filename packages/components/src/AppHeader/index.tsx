@@ -61,7 +61,8 @@ export default function AppHeader({
     const measure = () => root.setProperty("--header-height", `${element.offsetHeight}px`);
     measure();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    observer?.observe(element);
+    // Safe-area padding can change without resizing the content box.
+    observer?.observe(element, { box: "border-box" });
     return () => {
       observer?.disconnect();
       root.removeProperty("--header-height");

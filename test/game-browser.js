@@ -36,6 +36,18 @@ export async function checkGame(chrome) {
       for (const width of touch ? [320, 390, 768, 1024, 1440] : [1440]) {
         await page.setViewportSize({ width, height: 844 });
         await page.getByTestId("header-home").waitFor();
+        if (width === 390) {
+          const bar = page.getByTestId("global-header");
+          const padding = await bar.evaluate((el) => el.style.paddingTop);
+          for (const value of ["31px", padding]) {
+            await bar.evaluate((el, top) => (el.style.paddingTop = top), value);
+            await page.waitForFunction(() => {
+              const header = document.querySelector('[data-testid="global-header"]');
+              const height = document.documentElement.style.getPropertyValue("--header-height");
+              return header && height === header.offsetHeight + "px";
+            });
+          }
+        }
         assert.deepEqual(errors, []);
         if (touch) {
           await scan(width, "game");

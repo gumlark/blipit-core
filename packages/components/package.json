@@ -20,6 +20,11 @@
       "default": "./index.js"
     },
     "./theme.css": "./theme.css",
+    "./staging": {
+      "types": "./dist/staging.d.ts",
+      "default": "./dist/staging.js"
+    },
+    "./staging.css": "./staging.css",
     "./brand/*": "./brand/*",
     "./react": {
       "types": "./react.d.ts",
@@ -53,6 +58,7 @@
     "index.js",
     "index.d.ts",
     "theme.css",
+    "staging.css",
     "LICENSE",
     "README.md",
     "brand",

@@ -86,6 +86,9 @@ try {
  import {sports} from "@gumlark/blipit-core/progress";
  import {AppHeader,StudioFooter,ScheduleDays,GameThemeProvider} from "@gumlark/blipit-components/game";
  import {createBigChew} from "@gumlark/blipit-components/intro";
+ import {createStagingBanner} from "@gumlark/blipit-components/staging";
+ if(typeof createStagingBanner!=="function")throw Error("missing staging banner");
+ accessSync(new URL(import.meta.resolve("@gumlark/blipit-components/staging.css")));
  import {Brand} from "@gumlark/blipit-components/react";
  import {TransportBar} from "@gumlark/blipit-tv";
  import eslint from "@gumlark/blipit-config/eslint";

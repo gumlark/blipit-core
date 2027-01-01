@@ -22,6 +22,26 @@ Import a single module such as `@gumlark/blipit-components/game/Home/index` for 
 
 The /react entry remains available for lightweight clients without styled-components. Static clients can load /intro for the canvas renderer and /brand/blipit.svg for the combined family logo without React. See [shared UI decisions](https://github.com/gumlark/blipit-core/blob/main/docs/shared-ui.md).
 
+## Staging banner
+
+On the game's exact staging hosts, mount the banner before the app or recovery page.
+It stays in normal document flow above the sticky navigation. Allow the page to scroll
+on short screens, including when text is enlarged.
+
+```ts
+import { createStagingBanner } from "@gumlark/blipit-components/staging";
+import "@gumlark/blipit-components/staging.css";
+
+const { element, setSignIn } = createStagingBanner(document);
+document.body.prepend(element);
+```
+
+Only offer sign-in after the game confirms its session needs renewal.
+Pass a trusted local path such as `setSignIn("/staging-sign-in.html")`.
+Call `setSignIn(null)` on success. Focus returns to the notice only if the link
+had focus. The host owns the network check, offline handling, update policy and
+install identity. The component makes no requests and needs no React runtime.
+
 ## Help and player previews
 
 Import `@gumlark/blipit-components/help.css` with `HelpReader` from the game entry. Use stable topic IDs, real hrefs and a decorative React node for the icon. Each topic has a category, description and sections with stable IDs, titles and content. Supply searchText for rich content. The reader groups matches and moves focus to the new heading. All topics is a link and calls onNavigate(null). Back calls onBack. Keep query and onQueryChange in the router when leaving for Contact or Credits. In a game window set embedded to keep section links local. The Legends Astro site uses the same stylesheet with its static articles and offline search.

@@ -1,0 +1,28 @@
+.staging-label {
+  background: #ffd587;
+  color: #172238;
+  padding: calc(0.25rem + env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.25rem
+    max(0.75rem, env(safe-area-inset-left));
+  font:
+    700 0.85rem/1.45 system-ui,
+    sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.staging-label a {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+}
+.staging-label a:focus-visible,
+.staging-label:focus-visible {
+  outline: 3px solid #172238;
+  outline-offset: -3px;
+}

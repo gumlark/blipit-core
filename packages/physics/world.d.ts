@@ -48,7 +48,7 @@ export interface WorldContact {
   b: ContactSurface;
   /** Solver episode, including unloaded steps before the manifold is dropped. */
   phase: "begin" | "persist" | "end";
-  /** Overlap at the end of the step. A bouncing pair may already have separated. */
+  /** Verified end-step overlap. A bounce or an unverified query can leave this null. */
   touching: { pointA: Vec3; pointB: Vec3; separation: number } | null;
   /** Empty on separation. */
   patches: ContactPatch[];
@@ -62,6 +62,8 @@ export interface WorldFrame {
   dt: number;
   bodies: BodyFrame[];
   contacts: WorldContact[];
+  /** Inconsistent end-step geometry, even for pairs with no contact episode. */
+  unverified: { a: ContactSurface; b: ContactSurface }[];
 }
 
 export interface WorldStepper {

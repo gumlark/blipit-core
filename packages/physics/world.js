@@ -72,10 +72,36 @@ function patchesOf(world, a, b) {
   return patches;
 }
 
+/** A signed gap must carry the first surface point to the second along its normal.
+ * Rapier can return inconsistent points near a large flat face. Allow for float32
+ * roundoff in world space, without ever converting a positive gap into a touch.
+ * @param {NonNullable<ReturnType<Collider["contactCollider"]>>} hit */
+function consistent(hit) {
+  const { point1: a, point2: b, normal1: n, distance: d } = hit;
+  const scale = Math.max(
+    1,
+    Math.abs(a.x),
+    Math.abs(a.y),
+    Math.abs(a.z),
+    Math.abs(b.x),
+    Math.abs(b.y),
+    Math.abs(b.z),
+  );
+  const epsilon = 16 * 2 ** -23;
+  const error = Math.hypot(b.x - a.x - d * n.x, b.y - a.y - d * n.y, b.z - a.z - d * n.z);
+  return (
+    Number.isFinite(error) &&
+    Math.abs(Math.hypot(n.x, n.y, n.z) - 1) <= epsilon &&
+    error <= epsilon * scale
+  );
+}
+
 /** @param {World} world @param {Map<number, Part>} parts @param {Map<number, WorldContact>} previous */
 function collect(world, parts, previous) {
   /** @type {Map<number, WorldContact>} */
   const active = new Map();
+  /** @type {Map<number, WorldFrame["unverified"][number]>} */
+  const rejected = new Map();
   for (const a of parts.values()) {
     // Collect handles first. Don't re-enter Rapier's temporary manifold callbacks.
     /** @type {Part[]} */
@@ -90,7 +116,12 @@ function collect(world, parts, previous) {
       const key = a.order * parts.size + b.order;
       // Manifolds cache the initial gap and can have zero load between two impulses.
       // Keep one episode until Rapier drops the manifold. Measure geometry separately.
-      const geometry = a.collider.contactCollider(b.collider, 0);
+      let geometry = a.collider.contactCollider(b.collider, 0);
+      if (geometry && geometry.distance > 0) geometry = null;
+      if (geometry && !consistent(geometry)) {
+        rejected.set(key, { a: a.surface, b: b.surface });
+        geometry = null;
+      }
       if (!previous.has(key) && !geometry && !patches.some((p) => p.impulse > 0)) continue;
       const touching = geometry
         ? {
@@ -112,7 +143,12 @@ function collect(world, parts, previous) {
   for (const [key, { a, b }] of previous) {
     if (!active.has(key)) events.set(key, { a, b, phase: "end", touching: null, patches: [] });
   }
-  return { active, contacts: [...events].sort(([a], [b]) => a - b).map(([, event]) => event) };
+  const unverified = [...rejected].sort(([a], [b]) => a - b).map(([, pair]) => pair);
+  return {
+    active,
+    unverified,
+    contacts: [...events].sort(([a], [b]) => a - b).map(([, event]) => event),
+  };
 }
 
 /** @type {typeof import("./index.js").createWorldStepper} */
@@ -121,7 +157,7 @@ export function createWorldStepper(options) {
 }
 
 /** @param {Parameters<typeof createWorldStepper>[0]} options
- * @param {{step:number,active:Map<number,WorldContact>,contacts:WorldContact[]}} [cursor]
+ * @param {{step:number,active:Map<number,WorldContact>,contacts:WorldContact[],unverified:WorldFrame["unverified"]}} [cursor]
  * @returns {import("./index.js").WorldStepper} */
 function open({ world, bodies, stepsPerTick }, cursor) {
   const dt = world.timestep;
@@ -138,6 +174,7 @@ function open({ world, bodies, stepsPerTick }, cursor) {
   let active = cursor?.active ?? new Map();
   /** @type {WorldContact[]} */
   let contacts = cursor?.contacts ?? [];
+  let unverified = cursor?.unverified ?? [];
 
   function check() {
     if (closed) throw new Error("World clock closed");
@@ -169,6 +206,7 @@ function open({ world, bodies, stepsPerTick }, cursor) {
         spin: { ...body.angvel() },
       })),
       contacts: structuredClone(contacts),
+      unverified: structuredClone(unverified),
     };
   }
 
@@ -181,12 +219,12 @@ function open({ world, bodies, stepsPerTick }, cursor) {
       check();
       world.step();
       step++;
-      ({ active, contacts } = collect(world, parts, active));
+      ({ active, contacts, unverified } = collect(world, parts, active));
       return frame();
     },
     checkpoint() {
       check();
-      return checkpoint(world, links, stepsPerTick, { step, active, contacts });
+      return checkpoint(world, links, stepsPerTick, { step, active, contacts, unverified });
     },
     close() {
       // A closed clock cannot be restarted at step zero on a used world.

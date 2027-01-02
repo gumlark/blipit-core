@@ -240,3 +240,77 @@ test("two upright cores approaching third share one response and keep moving aft
   assert.deepEqual(run(true), run(false));
   assert.deepEqual(run(true, 2), run(false, 2));
 });
+
+test("a rotated capsule above a large floor cannot start a contact in either order", (t) => {
+  // Legends 233-83 reconstruction, step 1941. One order returned a negative gap
+  // between points 29 m apart. The other returned a positive gap at prediction 0.
+  for (const id of ["a", "z"]) {
+    const { add, start } = arena(t, 0);
+    add(
+      "floor",
+      R.RigidBodyDesc.fixed().setTranslation(-19.074064254760742, -0.5, -19.397354),
+      box(30, 0.5, 30),
+      "top",
+    );
+    const q = {
+      x: -0.6240473985671997,
+      y: -0.5046258568763733,
+      z: -0.3269929885864258,
+      w: 0.49899226427078247,
+    };
+    const y = 0.11670548468828201,
+      half = 0.0671732947230339,
+      radius = 0.11594346165657043;
+    const bottom = y - radius - half * Math.abs(1 - 2 * (q.x ** 2 + q.z ** 2));
+    assert.ok(bottom > 0.00027 && bottom < 0.00028);
+    const link = add(
+      id,
+      R.RigidBodyDesc.dynamic()
+        .setTranslation(-18.065229415893555, y, -18.529680252075195)
+        .setRotation(q),
+      R.ColliderDesc.capsule(half, radius),
+      "pelvis",
+    );
+    const clock = start();
+    const frame = clock.advance();
+    assert.equal(frame.contacts.length, 0, id);
+    assert.deepEqual(clock.advance().contacts, []);
+    link.setLinvel(vec(0, -1), true);
+    const landed = Array.from({ length: 4 }, () => clock.advance()).flatMap((f) => f.contacts);
+    assert.equal(landed.filter((c) => c.phase === "begin").length, 1);
+    assert.ok(landed.some((c) => c.patches.some((p) => p.impulse > 0)));
+  }
+});
+
+test("unreliable geometry never erases load or fabricates touching on restore", (t) => {
+  const { add, start } = arena(t);
+  const foot = add("foot", dynamic(0, 0.05), box(0.07, 0.05, 0.06), "sole");
+  add("ground", fixed(0, -0.1), box(4, 0.1, 2), "floor");
+  const clock = start();
+  const collider = foot.collider(0);
+  t.mock.method(collider, "contactCollider", () => ({
+    point1: vec(0),
+    point2: vec(0.01),
+    normal1: vec(0, -1),
+    distance: -0.01,
+  }));
+  const frame = clock.advance();
+  assert.ok(frame.contacts[0].patches.some((p) => p.impulse > 0));
+  assert.equal(frame.contacts[0].touching, null);
+  assert.deepEqual(frame.unverified, [
+    { a: { body: "foot", part: "sole" }, b: { body: "ground", part: "floor" } },
+  ]);
+  const restore = clock.checkpoint();
+  frame.unverified[0].a.body = "changed";
+  const copy = restore();
+  try {
+    assert.deepEqual(copy.clock.read(), clock.read());
+    const next = copy.clock.advance();
+    assert.equal(next.contacts[0].phase, "persist");
+    assert.ok(next.contacts[0].touching);
+    assert.deepEqual(next.unverified, []);
+  } finally {
+    copy.clock.close();
+    copy.world.free();
+  }
+});

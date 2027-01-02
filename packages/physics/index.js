@@ -220,3 +220,4 @@ function sweep(rapier, { sphere, capsule, duration, tolerance = 1e-5 }, scale = 
 
   return search(first, sample(duration), 0, true);
 }
+export * from "./world.js";

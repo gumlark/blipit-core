@@ -51,3 +51,4 @@ export interface Physics {
 
 /** Loads and initializes Rapier on demand. No world or persistent bodies are created. */
 export function loadPhysics(): Promise<Physics>;
+export * from "./world.js";

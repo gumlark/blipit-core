@@ -64,7 +64,8 @@ try {
       "--input-type=module",
       "-e",
       `
- import {loadPhysics} from "@gumlark/blipit-physics";
+ import {loadPhysics,createWorldStepper} from "@gumlark/blipit-physics";
+ if(typeof createWorldStepper!=="function")throw Error("missing world stepper");
  const port=await loadPhysics();
  if(typeof port.sweepSphereCapsule!=="function")throw Error("missing Rapier adapter");
  import {encodeFile,decodeFile} from "@gumlark/blipit-saves";

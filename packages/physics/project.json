@@ -6,7 +6,7 @@
       "command": "tsc --noEmit -p packages/physics"
     },
     "test": {
-      "command": "node --test packages/physics/physics.test.js"
+      "command": "node --test packages/physics/physics.test.js packages/physics/world.test.js"
     }
   }
 }
